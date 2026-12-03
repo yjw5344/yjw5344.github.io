@@ -292,7 +292,14 @@
      ═══════════════════════════════════════════ */
 
   function initHero() {
-    $('#heroPhoto').src = 'images/hero/1.jpg';
+    const heroPhoto = $('#heroPhoto');
+    // 사진 비율을 CSS(--hero-ratio)에 알려 줘서, 첫 화면 한 장에 맞게 사진 크기를 계산
+    heroPhoto.addEventListener('load', () => {
+      if (heroPhoto.naturalHeight) {
+        $('#hero').style.setProperty('--hero-ratio', heroPhoto.naturalWidth / heroPhoto.naturalHeight);
+      }
+    });
+    heroPhoto.src = 'images/hero/1.jpg';
     $('#heroDate').textContent = formatHeroDate(CONFIG.wedding.date, CONFIG.wedding.time);
     $('#heroVenue').textContent = [CONFIG.wedding.venue, CONFIG.wedding.hall].filter(Boolean).join(' ');
   }

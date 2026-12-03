@@ -494,8 +494,26 @@ a {
 /* 커버: 다른 섹션과 같은 배경 + 아치형 사진 */
 .hero {
   position: relative;
-  /* 다른 섹션과 같은 방식: 화면 높이에 맞추지 않고 내용 + 위아래 섹션 여백(--section-pad) */
-  padding: calc(var(--section-pad) + var(--safe-top)) 0 var(--section-pad);
+  /* 첫 화면 한 장 안에 제목~날짜·장소가 모두 들어오도록 크기 계산
+     --hero-ratio : 사진 폭/높이 (script.js가 사진을 불러온 뒤 실제 값으로 넣음)
+     --hero-fixed : 사진·위아래 여백을 뺀 나머지(제목+간격+날짜·장소) 높이
+     --hero-photo-h: 사진 높이 = min(폭 85% 기준 높이, 보이는 화면 높이 - 나머지 - 최소 여백)
+                     (가로 모드처럼 화면이 아주 낮으면 18rem 아래로는 줄이지 않음) */
+  --hero-ratio: 0.6667;
+  --hero-fixed: 9.5rem;
+  --hero-photo-h: min(
+    min(100vw, 400px) * 0.85 / var(--hero-ratio),
+    max(18rem, 100vh - var(--hero-fixed) - 5.5rem - var(--safe-top) - var(--safe-bottom))
+  );
+  --hero-photo-h: min(
+    min(100vw, 400px) * 0.85 / var(--hero-ratio),
+    max(18rem, 100svh - var(--hero-fixed) - 5.5rem - var(--safe-top) - var(--safe-bottom))
+  );
+  /* 위아래 여백: 다른 섹션과 같은 값(--section-pad)이 기본.
+     화면이 낮으면 한 화면에 들어오도록 남는 만큼만 (최소 2.75rem: 2rem 위로 올린 제목이 잘리지 않게) */
+  --hero-pad: clamp(2.75rem, (100vh - var(--hero-fixed) - var(--hero-photo-h)) / 2, var(--section-pad));
+  --hero-pad: clamp(2.75rem, (100svh - var(--hero-fixed) - var(--hero-photo-h) - var(--safe-top) - var(--safe-bottom)) / 2, var(--section-pad));
+  padding: calc(var(--hero-pad) + var(--safe-top)) 0 calc(var(--hero-pad) + var(--safe-bottom));
   background:
     radial-gradient(ellipse 300px 200px at 10% 20%, rgba(139,158,126,0.08) 0%, transparent 70%),
     radial-gradient(ellipse 250px 180px at 90% 80%, rgba(139,158,126,0.06) 0%, transparent 70%),
@@ -553,11 +571,11 @@ a {
 
 .hero__photo {
   display: block;
-  width: 85%;
-  /* 항상 사진 파일의 원본 비율 그대로 (자르거나 늘리지 않음).
-     auto 2/3: 사진을 불러오기 전에만 2:3으로 자리를 잡아 두고, 불러온 뒤엔 실제 비율 사용 */
-  height: auto;
-  aspect-ratio: auto 2 / 3;
+  /* 높이를 정하고 폭은 원본 비율대로 (자르거나 늘리지 않음). 화면이 넉넉하면 폭 85% */
+  height: var(--hero-photo-h);
+  width: auto;
+  max-width: 85%;
+  aspect-ratio: auto 2 / 3;   /* 사진을 불러오기 전에만 2:3으로 자리 확보 */
   /* 위쪽 반원 + 아래 직각. 아주 큰 값을 주면 브라우저가 폭의 절반으로 줄여 적용하므로
      사진 비율이 바뀌어도 항상 정확한 반원이 됨 */
   border-radius: 9999px 9999px 0 0;
