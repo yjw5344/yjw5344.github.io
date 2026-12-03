@@ -507,7 +507,7 @@ a {
      --hero-fixed : 사진·위아래 여백을 뺀 나머지(제목+간격+날짜·장소) 높이
      --hero-photo-h: 사진 높이 (폭 85% 기준) */
   --hero-ratio: 0.6667;
-  --hero-fixed: 9.5rem;
+  --hero-fixed: 7rem;   /* 제목(18px) + 제목~사진 간격(32px) - 제목 올림(32px) + 날짜·장소(약 91px) */
   --hero-photo-h: calc(min(100vw, 400px) * 0.85 / var(--hero-ratio));
   /* 위아래 여백: 다른 섹션과 같은 값(--section-pad)이 기본.
      화면이 낮으면 한 화면에 들어오도록 남는 만큼만.
@@ -559,7 +559,7 @@ a {
   white-space: nowrap;
   /* 사진 위치는 그대로 두고 제목만 2rem(32px) 위로 */
   margin-top: -2rem;
-  margin-bottom: calc(var(--spacing-lg) + 2rem);
+  margin-bottom: 2rem;   /* 제목과 사진 사이 32px */
 }
 
 /* 3. 아치형 사진 */
