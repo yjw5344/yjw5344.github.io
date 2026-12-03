@@ -1151,13 +1151,12 @@
 
   /** 섹션 위쪽 여백(padding)을 건너뛰고 내용 시작점이 화면 위에 오도록 이동 */
   function scrollToSection(section) {
-    const anchor = section.querySelector('.section__inner') || section;
-    const top = anchor.getBoundingClientRect().top + window.scrollY - NAV_SCROLL_GAP;
+    // 섹션이 한 화면 높이라, 섹션 맨 위를 화면 맨 위에 맞추면 섹션 전체가 한 화면에 보임
+    const top = section.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: Math.max(0, top) }); // html의 scroll-behavior: smooth 적용
   }
 
   /** 하단 바의 섹션 이동 버튼 + 현재 보고 있는 섹션 표시 */
-  const NAV_SCROLL_GAP = 24; // 이동 후 화면 맨 위와 내용 사이 여백(px)
 
   function initSectionNav() {
     const tabs = [...document.querySelectorAll('.action-bar__tab[data-target]')];

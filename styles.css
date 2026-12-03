@@ -448,9 +448,17 @@ a {
 .section {
   padding: var(--section-pad) 0;
   position: relative;
+  /* 모든 섹션을 최소 '보이는 화면 한 장' 높이로 맞추고 내용은 세로 가운데 정렬.
+     내용이 한 화면보다 긴 섹션(갤러리 펼침 등)만 그만큼 길어짐 */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .section__inner {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding-left: calc(var(--gutter) + var(--safe-left));
@@ -503,16 +511,17 @@ a {
   --hero-fixed: 9.5rem;
   --hero-photo-h: min(
     min(100vw, 400px) * 0.85 / var(--hero-ratio),
-    max(18rem, 100vh - var(--hero-fixed) - 5.5rem - var(--safe-top) - var(--safe-bottom))
+    max(18rem, 100vh - var(--hero-fixed) - 8rem - var(--safe-top) - var(--safe-bottom))
   );
   --hero-photo-h: min(
     min(100vw, 400px) * 0.85 / var(--hero-ratio),
-    max(18rem, 100svh - var(--hero-fixed) - 5.5rem - var(--safe-top) - var(--safe-bottom))
+    max(18rem, 100svh - var(--hero-fixed) - 8rem - var(--safe-top) - var(--safe-bottom))
   );
   /* 위아래 여백: 다른 섹션과 같은 값(--section-pad)이 기본.
-     화면이 낮으면 한 화면에 들어오도록 남는 만큼만 (최소 2.75rem: 2rem 위로 올린 제목이 잘리지 않게) */
-  --hero-pad: clamp(2.75rem, (100vh - var(--hero-fixed) - var(--hero-photo-h)) / 2, var(--section-pad));
-  --hero-pad: clamp(2.75rem, (100svh - var(--hero-fixed) - var(--hero-photo-h) - var(--safe-top) - var(--safe-bottom)) / 2, var(--section-pad));
+     화면이 낮으면 한 화면에 들어오도록 남는 만큼만.
+     최소 4rem: 제목은 2rem 위로 올려 두었으므로, 화면 맨 위와 제목 사이가 최소 2rem(32px) 남음 */
+  --hero-pad: clamp(4rem, (100vh - var(--hero-fixed) - var(--hero-photo-h)) / 2, var(--section-pad));
+  --hero-pad: clamp(4rem, (100svh - var(--hero-fixed) - var(--hero-photo-h) - var(--safe-top) - var(--safe-bottom)) / 2, var(--section-pad));
   padding: calc(var(--hero-pad) + var(--safe-top)) 0 calc(var(--hero-pad) + var(--safe-bottom));
   background:
     radial-gradient(ellipse 300px 200px at 10% 20%, rgba(139,158,126,0.08) 0%, transparent 70%),
@@ -1365,6 +1374,13 @@ a {
   --action-bar-h: 4.875rem;
 }
 
+/* 하단 메뉴가 떠 있는 섹션(첫 화면 제외): 위아래 여백을 줄이고 아래쪽엔 메뉴 높이만큼 더 비움
+   → 한 화면 높이 안에서 내용이 메뉴에 가리지 않고 세로 가운데에 오도록 */
+body.has-action-bar .section:not(.hero) {
+  padding-top: 2.5rem;
+  padding-bottom: calc(2.5rem + var(--action-bar-h) + var(--safe-bottom));
+}
+
 body.has-action-bar .footer {
   padding-bottom: calc(var(--spacing-lg) + var(--action-bar-h) + var(--safe-bottom));
 }
@@ -1702,6 +1718,45 @@ body.has-action-bar .toast {
   width: 100%;
   margin-top: 0.75rem;
   min-height: 44px;
+}
+
+/* ═══════════════════════════════════════════
+   Short Phone Portrait (보이는 높이 760px 이하: Galaxy S25 등)
+   섹션마다 한 화면에 들어오도록 '예식 일정'·'오시는 길'의 세로 간격을 줄임
+   ═══════════════════════════════════════════ */
+@media (orientation: portrait) and (max-height: 760px) {
+  body.has-action-bar .section:not(.hero) {
+    padding-top: 1.5rem;
+    padding-bottom: calc(1.5rem + var(--action-bar-h) + var(--safe-bottom));
+  }
+
+  .section__title {
+    margin-bottom: 1.5rem;
+  }
+
+  /* 예식 일정 */
+  .schedule .section__title { margin-bottom: 0.5rem; }
+  .schedule__date { margin-bottom: 1.25rem; }
+  .calendar { padding: 0.625rem 1rem; }
+  .calendar__header { margin-bottom: 0.5rem; }
+  .calendar__weekday { padding: 0.25rem 0; }
+  .calendar__day { padding: 0.3125rem 0; }
+  .countdown { margin-top: 1.25rem; }
+  .countdown__label { margin-bottom: 0.5rem; }
+
+  /* 오시는 길 */
+  .location__copy { margin-bottom: 0.75rem; }
+  .location__map { margin-bottom: 1.25rem; }
+}
+
+/* 더 짧은 화면(높이 680px 이하): 약도 높이를 줄여 '오시는 길'도 한 화면에
+   (약도는 누르면 크게 볼 수 있으므로 비율 유지한 채 작게 표시) */
+@media (orientation: portrait) and (max-height: 680px) {
+  .location__map-img {
+    max-height: 30vh;
+    max-height: 30svh;
+    object-fit: contain;
+  }
 }
 
 /* ═══════════════════════════════════════════
