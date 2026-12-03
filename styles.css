@@ -597,13 +597,13 @@ a {
 /* ─── Countdown ─── */
 /* 예식 일정 섹션의 달력 아래에 표시 (밝은 배경용 색) */
 .countdown {
-  margin-top: var(--spacing-lg);
+  margin-top: 3.5rem;   /* 달력과 카운트다운 사이 56px */
   text-align: center;
   color: var(--color-forest);
 }
 
 .countdown__label {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 0.875rem;
   font-weight: 300;
   letter-spacing: 3px;
@@ -626,7 +626,7 @@ a {
 }
 
 .countdown__number {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: var(--fs-countdown);
   font-variant-numeric: tabular-nums;
   font-weight: 300;
@@ -635,7 +635,7 @@ a {
 }
 
 .countdown__unit {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 0.75rem;
   font-weight: 300;
   letter-spacing: 2px;
@@ -644,7 +644,7 @@ a {
 }
 
 .countdown__sep {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 300;
   color: var(--color-sage-light);
@@ -937,9 +937,10 @@ a {
   margin-bottom: var(--spacing-sm);
 }
 
+/* 예식 일정 섹션은 제목·날짜·달력·카운트다운 모두 Noto Serif */
 /* 예식 날짜·시간 (히어로에서 이동) */
 .schedule__date {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: var(--fs-body);
   font-weight: 400;
   letter-spacing: 1px;
@@ -965,7 +966,7 @@ a {
 }
 
 .calendar__header {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 400;
   letter-spacing: 2px;
@@ -981,7 +982,7 @@ a {
 }
 
 .calendar__weekday {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--color-text-muted);
@@ -1006,7 +1007,7 @@ a {
 .calendar__day {
   text-align: center;
   padding: 0.5rem 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 0.9375rem;
   font-weight: 300;
   color: var(--color-text-light);
@@ -1792,7 +1793,7 @@ body.has-action-bar .toast {
   .calendar__header { margin-bottom: 0.5rem; }
   .calendar__weekday { padding: 0.25rem 0; }
   .calendar__day { padding: 0.3125rem 0; }
-  .countdown { margin-top: 1.25rem; }
+  .countdown { margin-top: 2.25rem; }
   .countdown__label { margin-bottom: 0.5rem; }
 
   /* 오시는 길: 주소 복사 버튼 높이를 줄이고, 약도는 비율 유지한 채 낮게 (누르면 크게 보기) */
