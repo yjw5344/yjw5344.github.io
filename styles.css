@@ -502,21 +502,13 @@ a {
 /* 커버: 다른 섹션과 같은 배경 + 아치형 사진 */
 .hero {
   position: relative;
-  /* 첫 화면 한 장 안에 제목~날짜·장소가 모두 들어오도록 크기 계산
+  /* 사진은 항상 폭 85%(최대 340px), 원본 비율 그대로.
      --hero-ratio : 사진 폭/높이 (script.js가 사진을 불러온 뒤 실제 값으로 넣음)
      --hero-fixed : 사진·위아래 여백을 뺀 나머지(제목+간격+날짜·장소) 높이
-     --hero-photo-h: 사진 높이 = min(폭 85% 기준 높이, 보이는 화면 높이 - 나머지 - 최소 여백)
-                     (가로 모드처럼 화면이 아주 낮으면 18rem 아래로는 줄이지 않음) */
+     --hero-photo-h: 사진 높이 (폭 85% 기준) */
   --hero-ratio: 0.6667;
   --hero-fixed: 9.5rem;
-  --hero-photo-h: min(
-    min(100vw, 400px) * 0.85 / var(--hero-ratio),
-    max(18rem, 100vh - var(--hero-fixed) - 8rem - var(--safe-top) - var(--safe-bottom))
-  );
-  --hero-photo-h: min(
-    min(100vw, 400px) * 0.85 / var(--hero-ratio),
-    max(18rem, 100svh - var(--hero-fixed) - 8rem - var(--safe-top) - var(--safe-bottom))
-  );
+  --hero-photo-h: calc(min(100vw, 400px) * 0.85 / var(--hero-ratio));
   /* 위아래 여백: 다른 섹션과 같은 값(--section-pad)이 기본.
      화면이 낮으면 한 화면에 들어오도록 남는 만큼만.
      최소 4rem: 제목은 2rem 위로 올려 두었으므로, 화면 맨 위와 제목 사이가 최소 2rem(32px) 남음 */
@@ -854,6 +846,49 @@ a {
   display: block;
   width: 100%;
   height: auto;   /* 약도 원본 비율 그대로 (잘림 없음) */
+}
+
+/* 오시는 길: 교통 안내까지 한 화면에 들어오도록 세로 간격을 촘촘하게 */
+.location .section__title { margin-bottom: 1.5rem; }
+.location__info p { line-height: 1.5; }
+.location .location__info { margin-bottom: 0.5rem; }
+.location .location__copy { margin-bottom: 1rem; }
+.location .location__map { margin-bottom: 1.25rem; }
+
+/* 약도 아래 교통 안내 (약도와 같은 흰 카드 안) */
+.location__map {
+  background: var(--color-bg-card);
+}
+
+.location__guide {
+  padding: 0.75rem 1rem 0.875rem;
+  border-top: 1px solid rgba(139, 158, 126, 0.15);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;   /* 13px */
+  line-height: 1.5;
+}
+
+.location__guide-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.location__guide-row + .location__guide-row {
+  margin-top: 0.25rem;
+}
+
+.location__guide dt {
+  flex: 0 0 4.25em;       /* 구분(지하철·셔틀버스·주차) 폭 맞춤 */
+  font-weight: 500;
+  color: var(--color-forest);
+}
+
+.location__guide dd {
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+  color: var(--color-text-light);
 }
 
 .location__links {
@@ -1349,6 +1384,22 @@ a {
     max-width: 440px;
   }
 
+  /* PC: 섹션마다 한 화면 높이로 늘리지 않고 내용 + 위아래 여백만
+     (넓고 높은 PC 화면에서는 한 화면 높이로 맞추면 위아래 빈 공간이 지나치게 커짐) */
+  .section {
+    min-height: 0;
+  }
+
+  /* PC: 인사말 가장 긴 줄이 한 줄에 들어가는 크기 (본문 폭 360px 기준, 16px 이상이면 '사람이'가 넘어감) */
+  .greeting__text {
+    font-size: 0.9375rem;
+  }
+
+  /* 섹션 아래에 하단 메뉴 높이만큼 더 비워 두던 여백도 PC에서는 빼서 위아래를 같게 (40px) */
+  body.has-action-bar .main-content .section:not(.hero) {
+    padding-bottom: var(--spacing-lg);
+  }
+
   /* PC: 첫 화면 날짜·장소 아래 여백 줄이기 (96px → 40px) */
   .hero {
     padding-bottom: var(--spacing-lg);
@@ -1744,18 +1795,20 @@ body.has-action-bar .toast {
   .countdown { margin-top: 1.25rem; }
   .countdown__label { margin-bottom: 0.5rem; }
 
-  /* 오시는 길 */
-  .location__copy { margin-bottom: 0.75rem; }
-  .location__map { margin-bottom: 1.25rem; }
+  /* 오시는 길: 주소 복사 버튼 높이를 줄이고, 약도는 비율 유지한 채 낮게 (누르면 크게 보기) */
+  .location .location__copy { margin-bottom: 0.5rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .location__map-img {
+    max-height: 24vh;
+    max-height: 24svh;
+    object-fit: contain;
+  }
 }
 
-/* 더 짧은 화면(높이 680px 이하): 약도 높이를 줄여 '오시는 길'도 한 화면에
-   (약도는 누르면 크게 볼 수 있으므로 비율 유지한 채 작게 표시) */
+/* 더 짧은 화면(높이 680px 이하): 약도를 조금 더 낮게 */
 @media (orientation: portrait) and (max-height: 680px) {
   .location__map-img {
-    max-height: 30vh;
-    max-height: 30svh;
-    object-fit: contain;
+    max-height: 22vh;
+    max-height: 22svh;
   }
 }
 

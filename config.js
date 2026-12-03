@@ -44,7 +44,13 @@ const CONFIG = {
     mapLinks: {
       kakao: "https://kko.to/B9qaW_Ru0X",
       naver: "https://naver.me/FlBIW5PC"
-    }
+    },
+    // 약도 아래 교통 안내 (label: 구분, text: 내용)
+    transport: [
+      { label: "지하철", text: "9호선 국회의사당역 3번 출구(도보 5분)" },
+      { label: "셔틀버스", text: "5호선 여의나루역 1번 출구 수시 운행(7분 소요)" },
+      { label: "주차", text: "예식장 내 90분 무료, 이후 10분당 1,000원" }
+    ]
   },
 
   // ── 인사말 ──

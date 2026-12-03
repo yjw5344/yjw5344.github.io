@@ -13,8 +13,15 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
+  /** "2027-3-7" / "2027-03-07", "9:30" / "09:30" 모두 허용 (iOS Safari 호환) */
+  function parseDateTime(dateStr, timeStr) {
+    const [y, mo, d] = String(dateStr).split(/\D+/).map(Number);
+    const [h = 0, mi = 0] = String(timeStr || '').split(/\D+/).map(Number);
+    return new Date(y, mo - 1, d, h, mi);
+  }
+
   function formatDate(dateStr, timeStr) {
-    const d = new Date(`${dateStr}T${timeStr}:00`);
+    const d = parseDateTime(dateStr, timeStr);
     const days = ['일', '월', '화', '수', '목', '금', '토'];
     const year = d.getFullYear();
     const month = d.getMonth() + 1;
@@ -29,7 +36,7 @@
   }
 
   function getWeddingDateTime() {
-    return new Date(`${CONFIG.wedding.date}T${CONFIG.wedding.time}:00`);
+    return parseDateTime(CONFIG.wedding.date, CONFIG.wedding.time);
   }
 
   /* ═══════════════════════════════════════════
@@ -304,15 +311,14 @@
     $('#heroVenue').textContent = [CONFIG.wedding.venue, CONFIG.wedding.hall].filter(Boolean).join(' ');
   }
 
-  /** 첫 화면용 날짜: "2027년 03월 07일 일요일 낮 12시" / "… 오전 10시30분" */
+  /** 첫 화면용 날짜: "2027년 3월 7일 일요일 낮 12시" / "… 오전 10시30분" */
   function formatHeroDate(dateStr, timeStr) {
-    const d = new Date(`${dateStr}T${timeStr}:00`);
+    const d = parseDateTime(dateStr, timeStr);
     const days = ['일', '월', '화', '수', '목', '금', '토'];
-    const pad = (n) => String(n).padStart(2, '0');
     const h = d.getHours();
     const period = h < 12 ? '오전' : h === 12 ? '낮' : '오후';
     const min = d.getMinutes() ? `${d.getMinutes()}분` : '';
-    return `${d.getFullYear()}년 ${pad(d.getMonth() + 1)}월 ${pad(d.getDate())}일 ${days[d.getDay()]}요일 ${period} ${h % 12 || 12}시${min}`;
+    return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일 ${period} ${h % 12 || 12}시${min}`;
   }
 
   /* ═══════════════════════════════════════════
@@ -631,6 +637,21 @@
     mapImg.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMap(); }
     });
+    // 약도 아래 교통 안내 (config.js의 wedding.transport)
+    const guide = $('#locationGuide');
+    if (Array.isArray(w.transport) && w.transport.length) {
+      w.transport.forEach(({ label, text }) => {
+        const row = document.createElement('div');
+        row.className = 'location__guide-row';
+        const dt = document.createElement('dt');
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.textContent = text;
+        row.append(dt, dd);
+        guide.appendChild(row);
+      });
+      guide.hidden = false;
+    }
     $('#kakaoMapBtn').href = w.mapLinks.kakao || '#';
     $('#naverMapBtn').href = w.mapLinks.naver || '#';
 
