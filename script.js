@@ -622,8 +622,8 @@
 
   function initLocation() {
     const w = CONFIG.wedding;
-    $('#locationVenue').textContent = w.venue;
-    $('#locationHall').textContent = w.hall;
+    // 장소명과 홀을 한 줄로 (예: "더파티움 여의도 2층 파티움홀")
+    $('#locationVenue').textContent = [w.venue, w.hall].filter(Boolean).join(' ');
     $('#locationAddress').textContent = w.address;
     $('#locationTel').textContent = w.tel ? `Tel. ${w.tel}` : '';
     // 약도: 누르면 사진 보기 창으로 크게 표시

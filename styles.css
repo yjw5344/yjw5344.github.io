@@ -605,7 +605,7 @@ a {
 .countdown__label {
   font-family: var(--font-serif);
   font-size: 0.875rem;
-  font-weight: 300;
+  font-weight: 500;
   letter-spacing: 3px;
   color: var(--color-text-light);
   margin-bottom: var(--spacing-sm);
@@ -629,7 +629,7 @@ a {
   font-family: var(--font-serif);
   font-size: var(--fs-countdown);
   font-variant-numeric: tabular-nums;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: 2px;
 }
@@ -637,7 +637,7 @@ a {
 .countdown__unit {
   font-family: var(--font-serif);
   font-size: 0.75rem;
-  font-weight: 300;
+  font-weight: 500;
   letter-spacing: 2px;
   color: var(--color-text-muted);
   margin-top: 0.25rem;
@@ -646,7 +646,7 @@ a {
 .countdown__sep {
   font-family: var(--font-serif);
   font-size: 1.5rem;
-  font-weight: 300;
+  font-weight: 500;
   color: var(--color-sage-light);
   margin-top: -1rem;
 }
@@ -666,7 +666,7 @@ a {
      (본문 --fs-body보다 조금 작게 시작해 큰 화면에서 같이 커짐) */
   font-size: clamp(0.875rem, 3.85vw, 1.0625rem);
   word-break: keep-all;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 2;
   color: var(--color-text-light);
   white-space: pre-line;
@@ -805,19 +805,10 @@ a {
   color: var(--color-forest);
 }
 
-.location__hall {
-  /* 장소명(.location__venue)과 같은 글꼴·굵기·색 (크기만 한 단계 작게) */
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--color-forest);
-  margin-bottom: var(--spacing-xs);
-}
-
 .location__address {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
-  font-weight: 300;
+  font-weight: 500;
   color: var(--color-text-muted);
   line-height: 1.6;
 }
@@ -825,7 +816,7 @@ a {
 .location__tel {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
-  font-weight: 300;
+  font-weight: 500;
   color: var(--color-text-muted);
   margin-top: 0.25rem;
 }
@@ -853,16 +844,12 @@ a {
 .location__info p { line-height: 1.5; }
 .location .location__info { margin-bottom: 0.5rem; }
 .location .location__copy { margin-bottom: 1rem; }
-.location .location__map { margin-bottom: 1.25rem; }
+.location .location__map { margin-bottom: 1rem; }
 
-/* 약도 아래 교통 안내 (약도와 같은 흰 카드 안) */
-.location__map {
-  background: var(--color-bg-card);
-}
-
+/* 약도 아래 교통 안내 (배경 없이 페이지 위에 바로) */
 .location__guide {
-  padding: 0.75rem 1rem 0.875rem;
-  border-top: 1px solid rgba(139, 158, 126, 0.15);
+  margin-bottom: 1.25rem;
+  padding: 0 0.25rem;
   text-align: left;
   font-family: var(--font-sans);
   font-size: 0.8125rem;   /* 13px */
@@ -1796,21 +1783,8 @@ body.has-action-bar .toast {
   .countdown { margin-top: 2.25rem; }
   .countdown__label { margin-bottom: 0.5rem; }
 
-  /* 오시는 길: 주소 복사 버튼 높이를 줄이고, 약도는 비율 유지한 채 낮게 (누르면 크게 보기) */
+  /* 오시는 길: 주소 복사 버튼 높이를 줄임 */
   .location .location__copy { margin-bottom: 0.5rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
-  .location__map-img {
-    max-height: 24vh;
-    max-height: 24svh;
-    object-fit: contain;
-  }
-}
-
-/* 더 짧은 화면(높이 680px 이하): 약도를 조금 더 낮게 */
-@media (orientation: portrait) and (max-height: 680px) {
-  .location__map-img {
-    max-height: 22vh;
-    max-height: 22svh;
-  }
 }
 
 /* ═══════════════════════════════════════════
