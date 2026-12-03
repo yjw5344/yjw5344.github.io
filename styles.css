@@ -58,7 +58,7 @@
      vw 기반 clamp로 기기별 분기 없이 폭에 맞춰 자연스럽게 확대/축소 */
   --gutter: clamp(1.25rem, 5.6vw, 1.75rem);
   --section-pad: clamp(4.5rem, 22vw, 6rem);
-  --fs-body: clamp(0.9375rem, 4.2vw, 1.0625rem);
+  --fs-body: clamp(1rem, 4.5vw, 1.125rem);
   --fs-countdown: clamp(1.625rem, 8.2vw, 2rem);
 }
 
@@ -213,7 +213,7 @@ a {
 
 .curtain__subtitle {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   letter-spacing: 4px;
   text-transform: uppercase;
@@ -223,7 +223,7 @@ a {
 
 .curtain__names {
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.875rem;
   font-weight: 300;
   letter-spacing: 6px;
   margin-bottom: var(--spacing-lg);
@@ -237,7 +237,7 @@ a {
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: var(--color-white);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 300;
   letter-spacing: 3px;
   background: rgba(255, 255, 255, 0.05);
@@ -277,7 +277,7 @@ a {
   padding: 0.75rem 1.5rem;
   border-radius: 100px;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   z-index: 10000;
   opacity: 0;
@@ -419,7 +419,7 @@ a {
   transform: translateX(-50%);
   color: rgba(255, 255, 255, 0.7);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   letter-spacing: 2px;
   z-index: 2;
   pointer-events: none;
@@ -428,7 +428,7 @@ a {
 /* 확대 사진 안내 문구: 사진 위에서도 읽히도록 반투명 배경 */
 .photo-modal.is-zoomable .photo-modal__counter {
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   letter-spacing: 0.5px;
   color: var(--color-white);
   background: rgba(0, 0, 0, 0.55);
@@ -468,7 +468,7 @@ a {
 
 .section__title {
   font-family: var(--font-serif);
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   font-weight: 300;
   letter-spacing: 4px;
   margin-bottom: var(--spacing-lg);
@@ -587,7 +587,7 @@ a {
 .hero__info {
   margin-top: 30px;
   font-family: var(--font-serif);   /* 인사말과 같은 글꼴 (Noto Serif KR) */
-  font-size: 1rem;            /* 16px */
+  font-size: 1.0625rem;            /* 17px */
   font-weight: 500;
   line-height: 1.9;
   text-align: center;
@@ -604,7 +604,7 @@ a {
 
 .countdown__label {
   font-family: var(--font-serif);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: 3px;
   color: var(--color-text-light);
@@ -636,7 +636,7 @@ a {
 
 .countdown__unit {
   font-family: var(--font-serif);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 2px;
   color: var(--color-text-muted);
@@ -662,9 +662,8 @@ a {
 }
 
 .greeting__text {
-  /* 인사말의 가장 긴 줄(약 26자)이 한 줄에 들어가도록 화면 폭에 맞춘 크기
-     (본문 --fs-body보다 조금 작게 시작해 큰 화면에서 같이 커짐) */
-  font-size: clamp(0.875rem, 3.85vw, 1.0625rem);
+  /* 화면 폭에 맞춰 17~20px (가장 긴 줄이 한 줄에 들어가는 범위) */
+  font-size: clamp(1.0625rem, 4.7vw, 1.25rem);
   word-break: keep-all;
   font-weight: 500;
   line-height: 2;
@@ -674,7 +673,7 @@ a {
 }
 
 .greeting__parents {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 300;
   line-height: 2.2;
   color: var(--color-text);
@@ -749,7 +748,7 @@ a {
   margin-top: var(--spacing-md);
   padding: 0 1.5rem;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 400;
   letter-spacing: 1px;
   color: var(--color-forest);
@@ -807,7 +806,7 @@ a {
 
 .location__address {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-text-muted);
   line-height: 1.6;
@@ -815,7 +814,7 @@ a {
 
 .location__tel {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-text-muted);
   margin-top: 0.25rem;
@@ -843,8 +842,8 @@ a {
 .location .section__title { margin-bottom: 1.5rem; }
 .location__info p { line-height: 1.5; }
 .location .location__info { margin-bottom: 0.5rem; }
-.location .location__copy { margin-bottom: 1rem; }
-.location .location__map { margin-bottom: 1rem; }
+.location .location__copy { margin-bottom: 2.5rem; }   /* 약도 위 여백 */
+.location .location__map { margin-bottom: 2.5rem; }    /* 약도 아래 여백 */
 
 /* 약도 아래 교통 안내 (배경 없이 페이지 위에 바로) */
 .location__guide {
@@ -852,7 +851,7 @@ a {
   padding: 0 0.25rem;
   text-align: left;
   font-family: var(--font-sans);
-  font-size: 0.8125rem;   /* 13px */
+  font-size: 0.875rem;   /* 14px */
   line-height: 1.5;
 }
 
@@ -954,7 +953,7 @@ a {
 
 .calendar__header {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 400;
   letter-spacing: 2px;
   margin-bottom: var(--spacing-sm);
@@ -970,7 +969,7 @@ a {
 
 .calendar__weekday {
   font-family: var(--font-serif);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--color-text-muted);
   text-align: center;
@@ -995,7 +994,7 @@ a {
   text-align: center;
   padding: 0.5rem 0;
   font-family: var(--font-serif);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   color: var(--color-text-light);
   position: relative;
@@ -1032,7 +1031,7 @@ a {
 
 .account__desc {
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 300;
   color: var(--color-text-light);
   margin-bottom: var(--spacing-lg);
@@ -1056,7 +1055,7 @@ a {
   min-height: 48px;
   padding: 1rem clamp(1rem, 4vw, 1.25rem);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 400;
   letter-spacing: 1px;
   transition: background var(--transition);
@@ -1120,7 +1119,7 @@ a {
 
 .account-item__role {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 300;
   color: var(--color-text-muted);
   letter-spacing: 1px;
@@ -1128,7 +1127,7 @@ a {
 
 .account-item__detail {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   color: var(--color-text);
   margin-top: 0.125rem;
@@ -1144,7 +1143,7 @@ a {
   gap: 0.25rem;
   padding: 0.5rem 0.75rem;
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 300;
   color: var(--color-forest);
   border: 1px solid var(--color-sage-light);
@@ -1171,7 +1170,7 @@ a {
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   letter-spacing: 1px;
   border-radius: var(--radius-sm);
@@ -1194,7 +1193,7 @@ a {
 
 .btn--text {
   color: var(--color-forest);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -1252,7 +1251,7 @@ a {
 
 .footer__text {
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 300;
   color: var(--color-text-muted);
   letter-spacing: 2px;
@@ -1349,7 +1348,7 @@ a {
   }
 
   .section__title {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   .leaf-divider svg {
@@ -1378,9 +1377,9 @@ a {
     min-height: 0;
   }
 
-  /* PC: 인사말 가장 긴 줄이 한 줄에 들어가는 크기 (본문 폭 360px 기준, 16px 이상이면 '사람이'가 넘어감) */
+  /* PC: 인사말 글자 크기 18px (본문 폭 360px 안에 가장 긴 줄이 들어가는 크기) */
   .greeting__text {
-    font-size: 0.9375rem;
+    font-size: 1.125rem;
   }
 
   /* 섹션 아래에 하단 메뉴 높이만큼 더 비워 두던 여백도 PC에서는 빼서 위아래를 같게 (40px) */
@@ -1482,7 +1481,7 @@ body.has-action-bar .toast {
   gap: 0.1875rem;
   padding: 0.25rem 0.125rem;
   font-family: var(--font-sans);
-  font-size: clamp(0.6875rem, 3.1vw, 0.75rem);
+  font-size: clamp(0.75rem, 3.3vw, 0.8125rem);
   font-weight: 400;
   letter-spacing: 0;
   white-space: nowrap;
@@ -1569,7 +1568,7 @@ body.has-action-bar .toast {
 
 .sheet__title {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 400;
   letter-spacing: 2px;
   color: var(--color-forest);
@@ -1599,7 +1598,7 @@ body.has-action-bar .toast {
 }
 
 .form__desc {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 300;
   line-height: 1.7;
   color: var(--color-text-light);
@@ -1617,13 +1616,13 @@ body.has-action-bar .toast {
   display: block;
   padding: 0;
   margin-bottom: 0.5rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--color-text);
 }
 
 .form__label small {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 300;
   color: var(--color-text-muted);
 }
@@ -1655,7 +1654,7 @@ body.has-action-bar .toast {
   min-height: 52px;
   margin-top: 0.25rem;
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 400;
   letter-spacing: 1px;
   color: var(--color-white);
@@ -1681,7 +1680,7 @@ body.has-action-bar .toast {
 .upload__summary {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--color-text);
   margin-bottom: 0.5rem;
 }
@@ -1713,7 +1712,7 @@ body.has-action-bar .toast {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 300;
   border-bottom: 1px solid var(--color-border);
 }
@@ -1747,7 +1746,7 @@ body.has-action-bar .toast {
 
 .upload__notice {
   margin-top: 0.75rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 300;
   color: var(--color-text-muted);
   text-align: center;
@@ -1784,7 +1783,8 @@ body.has-action-bar .toast {
   .countdown__label { margin-bottom: 0.5rem; }
 
   /* 오시는 길: 주소 복사 버튼 높이를 줄임 */
-  .location .location__copy { margin-bottom: 0.5rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .location .location__copy { margin-bottom: 2rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .location .location__map { margin-bottom: 2rem; }
 }
 
 /* ═══════════════════════════════════════════
@@ -1809,7 +1809,7 @@ body.has-action-bar .toast {
     flex-direction: row;
     gap: 0.375rem;
     min-height: 40px;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
 
   .action-bar__icon {
