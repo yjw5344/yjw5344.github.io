@@ -45,7 +45,11 @@ const CONFIG = {
     tel: "02-784-0000",
     mapLinks: {
       kakao: "https://kko.to/B9qaW_Ru0X",
-      naver: "https://naver.me/FlBIW5PC"
+      naver: "https://naver.me/FlBIW5PC",
+      // 아이폰 전용: naver.me 링크는 아이폰에서 '네이버 앱'으로 열리므로,
+      // 네이버지도 앱에 연결된 주소(m.map.naver.com/launchApp)를 대신 사용 (확인 팝업 없이 지도 앱이 바로 열림)
+      // pinId: 네이버 플레이스 장소 번호(더파티움), lat/lng: 좌표
+      naverIOS: "https://m.map.naver.com/launchApp/?version=11&menu=location&pinType=site&pinId=1018318622&lat=37.5280281&lng=126.9226506&title=%EB%8D%94%ED%8C%8C%ED%8B%B0%EC%9B%80%20%EC%97%AC%EC%9D%98%EB%8F%84"
     },
     // 약도 아래 교통 안내 (label: 구분, text: 내용)
     transport: [

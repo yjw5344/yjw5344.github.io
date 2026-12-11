@@ -457,6 +457,21 @@ a {
   justify-content: center;
 }
 
+/* 첫 화면(히어로)을 뺀 모든 섹션: 위 여백 24px.
+   내용을 세로 가운데가 아니라 위에서부터 배치해야 실제 위 간격이 24px이 됨
+   (가운데 정렬이면 한 화면 높이에서 남는 공간이 위에도 생겨 간격이 섹션마다 50~190px로 벌어짐) */
+.section:not(.hero) {
+  padding-top: 24px;
+  justify-content: flex-start;
+}
+
+/* 각 섹션 제목 위로 24px 더 (섹션 위 24px + 24px = 48px).
+   인사말·마음 전하실 곳은 제목 바로 위에 잎 장식이 붙어 있으므로 장식 위에 줌 (장식과 제목 간격은 그대로).
+   안내 섹션은 보이는 제목 없이 탭으로 시작하므로 제외 */
+.section:not(.hero):not(.info) .section__inner > :first-child {
+  margin-top: 24px;
+}
+
 .section__inner {
   width: 100%;
   max-width: 640px;
@@ -604,8 +619,8 @@ a {
 
 .countdown__label {
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 400;
   letter-spacing: 3px;
   color: var(--color-text-light);
   margin-bottom: var(--spacing-sm);
@@ -636,7 +651,7 @@ a {
 
 .countdown__unit {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 500;
   letter-spacing: 2px;
   color: var(--color-text-muted);
@@ -697,11 +712,20 @@ a {
   justify-self: center;
 }
 
+/* '의 아들' / '의 딸' 글자 크기 */
+.greeting__parents .parent-of,
+.greeting__parents .parent-rel {
+  font-size: 16px;
+}
+
 .greeting__parents .parent-name {
+  font-size: 18px;
   font-weight: 700;
+  color: var(--color-forest);
 }
 
 .greeting__parents .child-name {
+  font-size: 18px;
   font-weight: 700;
   justify-self: end;   /* 신랑·신부 이름은 오른쪽 끝에 맞춤 */
   color: var(--color-forest);
@@ -804,12 +828,18 @@ a {
 
 /* 안내 섹션: 높이는 다른 섹션과 같이 한 화면. 탭은 맨 위에 붙이고,
    탭 아래 남는 공간의 세로 가운데에 내용을 배치 */
+/* 안내 섹션 아래 여백 48px.
+   다른 섹션은 한 화면 높이라 맨 아래가 하단 메뉴에 가리지 않도록 메뉴 높이만큼 더 비우지만,
+   안내 섹션은 한 화면보다 짧아 필요 없음 (id 선택자로 화면별 섹션 여백 규칙보다 우선) */
+#info {
+  padding-bottom: 48px;
+}
+
 .section.info {
   justify-content: flex-start;
-  /* 안내 섹션은 다른 섹션(한 화면)보다 조금 낮게: 화면 높이의 80%
-     (내용이 더 길면 그만큼 늘어남. PC는 아래 1024px 규칙에서 내용 높이만) */
-  min-height: 80vh;
-  min-height: 80svh;
+  /* 안내 섹션 높이 550px (모바일·PC 공통).
+     사진 올리기 탭에서 사진을 많이 고르는 등 내용이 더 길면 그만큼 늘어남 (잘리지 않도록 min-height) */
+  min-height: 550px;
 }
 
 .section.info .section__inner,
@@ -825,17 +855,24 @@ a {
   flex-direction: column;
   justify-content: center;   /* 탭 아래 공간의 세로 가운데 */
   margin-top: 0;
-  padding: 1.5rem 0;
+  padding: 1.5rem 0 0;   /* 아래 여백은 섹션 아래 여백(24px)만 */
+}
+
+/* 각 탭 패널의 맨 아래 요소: 아래 여백 24px
+   (식사: 안내 목록, 포토부스: 안내 문구, 사진 올리기: 업로드 영역 묶음) */
+.info__panel > :last-child {
+  margin-bottom: 24px;
 }
 
 .main-content .section.info,
 body.has-action-bar .main-content .section.info {
-  padding-top: var(--safe-top);   /* 탭을 섹션 맨 위에 바로 붙임 */
+  padding-top: calc(24px + var(--safe-top));   /* 다른 섹션과 같은 위 여백 24px */
 }
 
 /* 안내 탭 (식사 안내 / 포토부스 / 사진 올리기): 밑줄형 탭 */
 .info__tabs {
   display: flex;
+  margin-top: 24px;   /* 섹션 위 24px + 24px (다른 섹션 제목 위치와 같게) */
   border-bottom: 1px solid rgba(139, 158, 126, 0.35);
 }
 
@@ -923,7 +960,7 @@ body.has-action-bar .main-content .section.info {
   min-width: 0;
   word-break: keep-all;
   font-size: 0.9375rem;     /* 15px */
-  color: var(--color-text);
+  color: var(--color-text-light);
 }
 
 .info__row dd small {
@@ -981,7 +1018,7 @@ body.has-action-bar .main-content .section.info {
   display: block;
   width: min(62%, 15rem);
   height: auto;
-  margin: 0 auto var(--spacing-md);
+  margin: 24px auto var(--spacing-md);
 }
 
 .info__booth-desc {
@@ -1474,7 +1511,7 @@ body.has-action-bar .main-content .section.info {
    Schedule Section (예식 일정)
    ═══════════════════════════════════════════ */
 .schedule .section__title {
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 24px;
 }
 
 /* 예식 일정 섹션은 제목·날짜·달력·카운트다운 모두 Noto Serif */
@@ -1917,8 +1954,7 @@ body.has-action-bar .main-content .section.info {
 
   /* PC: 섹션마다 한 화면 높이로 늘리지 않고 내용 + 위아래 여백만
      (넓고 높은 PC 화면에서는 한 화면 높이로 맞추면 위아래 빈 공간이 지나치게 커짐) */
-  .section,
-  .section.info {
+  .section {
     min-height: 0;
   }
 
@@ -1955,7 +1991,7 @@ body.has-action-bar .main-content .section.info {
 /* 하단 메뉴가 떠 있는 섹션(첫 화면 제외): 위아래 여백을 줄이고 아래쪽엔 메뉴 높이만큼 더 비움
    → 한 화면 높이 안에서 내용이 메뉴에 가리지 않고 세로 가운데에 오도록 */
 body.has-action-bar .section:not(.hero) {
-  padding-top: 2.5rem;
+  padding-top: 24px;
   padding-bottom: calc(2.5rem + var(--action-bar-h) + var(--safe-bottom));
 }
 
@@ -2156,7 +2192,7 @@ body.has-action-bar .toast {
    ═══════════════════════════════════════════ */
 @media (orientation: portrait) and (max-height: 760px) {
   body.has-action-bar .section:not(.hero) {
-    padding-top: 1.5rem;
+    padding-top: 24px;
     padding-bottom: calc(1.5rem + var(--action-bar-h) + var(--safe-bottom));
   }
 
@@ -2165,7 +2201,7 @@ body.has-action-bar .toast {
   }
 
   /* 예식 일정 */
-  .schedule .section__title { margin-bottom: 0.5rem; }
+  .schedule .section__title { margin-bottom: 24px; }
   .schedule__date { margin-bottom: 2.5rem; }   /* 달력 위 여백 (40px) */
   .calendar { padding: 0.625rem 1rem; }
   .calendar__header { margin-bottom: 0.5rem; }

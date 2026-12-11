@@ -721,7 +721,11 @@
       guide.hidden = false;
     }
     $('#kakaoMapBtn').href = w.mapLinks.kakao || '#';
-    $('#naverMapBtn').href = w.mapLinks.naver || '#';
+    // 아이폰·아이패드는 네이버지도 앱 전용 주소로 (naver.me는 아이폰에서 '네이버 앱'이 열림)
+    const ua = navigator.userAgent;
+    const isIOS = !/Android/i.test(ua) && (/iPhone|iPad|iPod/i.test(ua)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // 아이패드(데스크톱 모드)
+    $('#naverMapBtn').href = (isIOS && w.mapLinks.naverIOS) || w.mapLinks.naver || '#';
     initPressFeedback($$('.location__links .btn'));
 
     $('#copyAddressBtn').addEventListener('click', () => {
