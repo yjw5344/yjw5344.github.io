@@ -806,6 +806,10 @@ a {
    탭 아래 남는 공간의 세로 가운데에 내용을 배치 */
 .section.info {
   justify-content: flex-start;
+  /* 안내 섹션은 다른 섹션(한 화면)보다 조금 낮게: 화면 높이의 80%
+     (내용이 더 길면 그만큼 늘어남. PC는 아래 1024px 규칙에서 내용 높이만) */
+  min-height: 80vh;
+  min-height: 80svh;
 }
 
 .section.info .section__inner,
@@ -1420,11 +1424,18 @@ body.has-action-bar .main-content .section.info {
   flex-wrap: wrap;
 }
 
-.location__links .btn {
+/* 지도 버튼: 모양은 JS가 붙이는 .is-hover / .is-pressed 로만 바뀜.
+   브라우저 상태(:hover·:active·:focus)는 기기마다 풀리는 시점이 달라
+   (아이폰은 탭한 버튼이 계속 :hover, 앱으로 넘어가면 :active가 안 풀림, 백그라운드에선 전환 애니메이션 정지)
+   지도에서 돌아왔을 때 눌린 채로 보이므로, 어떤 상태에서도 기본 모양을 유지하도록 고정 */
+.location__links .btn,
+.location__links .btn:hover,
+.location__links .btn:active,
+.location__links .btn:focus,
+.location__links .btn:visited {
   flex: 1 1 0;
   max-width: 10rem;
   min-height: 44px;
-  /* 청첩장 톤(세이지·포레스트)에 맞춘 지도 버튼 */
   background: var(--color-bg-card);
   color: var(--color-forest);
   border: 1px solid rgba(139, 158, 126, 0.35);
@@ -1433,27 +1444,26 @@ body.has-action-bar .main-content .section.info {
   font-weight: 400;
   box-shadow: 0 2px 12px rgba(74, 94, 59, 0.06);
   filter: none;
+  transform: none;
+  outline: none;
+  transition: none;   /* 전환 애니메이션 없음 (백그라운드에서 멈춰 중간 색으로 남지 않게) */
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* 눌림 표시는 :active 대신 JS가 붙이는 .is-pressed로
-   (모바일에서 누르는 도중 지도 앱으로 넘어가면 :active가 풀리지 않고 남기 때문) */
+/* PC에서 마우스를 올렸을 때 (JS: 실제 마우스일 때만 붙임, 클릭하면 바로 뗌) */
+.location__links .btn.is-hover {
+  background: rgba(197, 210, 188, 0.25);
+  border-color: var(--color-sage);
+}
+
+/* 누르는 동안 (JS: 손을 떼면 0.12초 뒤, 늦어도 0.6초 뒤 뗌) */
 .location__links .btn.is-pressed {
   background: var(--color-forest);
   border-color: var(--color-forest);
   color: var(--color-white);
-  filter: none;
 }
 
-/* 마우스를 올렸을 때는 옅게만 (마우스가 있는 PC에서만) */
-@media (hover: hover) and (pointer: fine) {
-  .location__links .btn:hover:not(.is-pressed) {
-    background: rgba(197, 210, 188, 0.25);
-    border-color: var(--color-sage);
-    color: var(--color-forest);
-    filter: none;
-  }
-}
-
+/* 키보드(Tab)로 이동했을 때만 테두리 표시 */
 .location__links .btn:focus-visible {
   outline: 2px solid var(--color-sage);
   outline-offset: 2px;
@@ -1584,7 +1594,7 @@ body.has-action-bar .main-content .section.info {
 /* 계좌 아래 화환 안내: 위 계좌 상자와 같은 폭 */
 .account__notice {
   max-width: 400px;
-  margin: var(--spacing-md) auto 0;
+  margin: var(--spacing-lg) auto 0;   /* 위 계좌 상자와 간격 (상자 아래 16px + 40px) */
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 300;
@@ -1692,6 +1702,7 @@ body.has-action-bar .main-content .section.info {
 
 .account-item__name {
   font-weight: 400;
+  margin-right: 0.5rem;   /* 이름과 은행·계좌번호 사이 (띄어쓰기 + 8px) */
 }
 
 .account-item__copy {
@@ -1768,8 +1779,11 @@ body.has-action-bar .main-content .section.info {
   font-weight: 400;
 }
 
-.btn--kakao:hover {
-  filter: brightness(0.95);
+/* 마우스가 있는 기기에서만 (아이폰은 탭한 버튼이 계속 :hover로 남아 회색으로 보임) */
+@media (hover: hover) and (pointer: fine) {
+  .btn--kakao:hover {
+    filter: brightness(0.95);
+  }
 }
 
 .btn--naver {
@@ -1780,8 +1794,11 @@ body.has-action-bar .main-content .section.info {
   font-weight: 400;
 }
 
-.btn--naver:hover {
-  filter: brightness(0.9);
+/* 마우스가 있는 기기에서만 (아이폰은 탭한 버튼이 계속 :hover로 남아 회색으로 보임) */
+@media (hover: hover) and (pointer: fine) {
+  .btn--naver:hover {
+    filter: brightness(0.9);
+  }
 }
 
 /* ═══════════════════════════════════════════
@@ -1900,7 +1917,8 @@ body.has-action-bar .main-content .section.info {
 
   /* PC: 섹션마다 한 화면 높이로 늘리지 않고 내용 + 위아래 여백만
      (넓고 높은 PC 화면에서는 한 화면 높이로 맞추면 위아래 빈 공간이 지나치게 커짐) */
-  .section {
+  .section,
+  .section.info {
     min-height: 0;
   }
 

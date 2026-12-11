@@ -487,12 +487,25 @@
     let expanded = false;
     moreBtn.addEventListener('click', () => {
       expanded = !expanded;
+
+      // 접을 때: 사진을 숨기기 '전에' 갤러리 제목 위치로 먼저 즉시 이동.
+      // (먼저 숨기면 페이지 높이가 갑자기 줄어드는데, iOS Safari는 스크롤 위치 고정(scroll anchoring)이 없어
+      //  화면이 아래쪽 엉뚱한 섹션으로 튀고, 이어지는 부드러운 스크롤도 어긋남.
+      //  제목으로 먼저 올라가 있으면 숨겨지는 사진은 모두 화면 아래쪽이라 화면이 움직이지 않음)
+      if (!expanded) {
+        const gallery = $('#gallery');
+        const top = Math.max(0, gallery.getBoundingClientRect().top + window.scrollY);
+        const root = document.documentElement;
+        const prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto'; // html의 smooth를 잠시 끄고 즉시 이동 (구형 Safari 호환)
+        window.scrollTo(0, top);
+        root.style.scrollBehavior = prev;
+      }
+
       hiddenItems.forEach((el) => { el.hidden = !expanded; });
       label.textContent = expanded ? '접기' : '더 보기';
       moreBtn.setAttribute('aria-expanded', String(expanded));
       moreBtn.classList.toggle('is-expanded', expanded);
-      // 접으면 하단 메뉴의 '갤러리' 버튼과 같은 위치(갤러리 제목)로 이동
-      if (!expanded) scrollToSection($('#gallery'));
       moreBtn.blur(); // 포커스 표시가 남지 않도록
     });
   }
@@ -633,16 +646,36 @@
         t.tabIndex = on ? 0 : -1;
         document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
       });
-      if (focus) tab.focus();
+      if (focus) tab.focus({ preventScroll: true });
     };
+    const section = $('#info');
+
+    /** 탭을 바꾸고 안내 섹션 맨 위가 화면 맨 위에 오도록 (하단 메뉴 '안내'와 같은 위치) */
+    const selectAndShow = (tab, focus) => {
+      const top = section.getBoundingClientRect().top;
+      if (top < -2) {
+        // 이미 섹션 아래쪽까지 내려와 있으면: 먼저 섹션 맨 위로 즉시 이동한 뒤 탭 전환
+        // (탭 내용 높이가 바뀌면 iOS Safari는 스크롤 위치 고정이 없어 화면이 튀므로)
+        const root = document.documentElement;
+        const prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(0, Math.max(0, top + window.scrollY));
+        root.style.scrollBehavior = prev;
+        select(tab, focus);
+      } else {
+        select(tab, focus);
+        if (top > 2) scrollToSection(section); // 섹션이 아래에 걸쳐 있으면 부드럽게 올림
+      }
+    };
+
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('click', () => selectAndShow(tab));
       // 키보드: 좌우 화살표로 탭 이동
       tab.addEventListener('keydown', (e) => {
         const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!dir) return;
         e.preventDefault();
-        select(tabs[(i + dir + tabs.length) % tabs.length], true);
+        selectAndShow(tabs[(i + dir + tabs.length) % tabs.length], true);
       });
     });
   }
@@ -693,32 +726,53 @@
   }
 
   /**
-   * 버튼 눌림 표시(.is-pressed)를 직접 켜고 끔.
-   * 모바일에서 누르는 도중 앱으로 넘어가면 :active가 풀리지 않아 돌아와도 눌린 채로 남으므로,
-   * 손을 떼거나 · 잠시 지나거나 · 페이지로 돌아오면 무조건 해제.
+   * 지도 버튼의 마우스 올림(.is-hover)·눌림(.is-pressed) 표시를 직접 켜고 끔.
+   * 브라우저의 :hover/:active는 기기마다 풀리는 시점이 달라(아이폰 탭 후 :hover 유지,
+   * 누르는 도중 앱·새 탭으로 넘어가면 :active 유지) 돌아왔을 때 눌린 채로 보이므로 쓰지 않음.
    */
   function initPressFeedback(buttons) {
-    const release = (btn) => btn.classList.remove('is-pressed');
-    const releaseAll = () => buttons.forEach(release);
+    const timers = new Map();
+    const reset = (btn) => {
+      clearTimeout(timers.get(btn));
+      btn.classList.remove('is-pressed', 'is-hover');
+    };
+    const resetAll = () => buttons.forEach(reset);
 
     buttons.forEach((btn) => {
-      let timer;
+      const releaseSoon = (ms) => {
+        clearTimeout(timers.get(btn));
+        timers.set(btn, setTimeout(() => btn.classList.remove('is-pressed'), ms));
+      };
+
+      // 마우스를 올린 표시는 실제 마우스일 때만 (터치는 hover 개념이 없음)
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') btn.classList.add('is-hover');
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.classList.remove('is-hover');
+        releaseSoon(0);
+      });
+
       btn.addEventListener('pointerdown', () => {
         btn.classList.add('is-pressed');
-        clearTimeout(timer);
-        timer = setTimeout(() => release(btn), 600); // 안전장치
+        releaseSoon(600); // 손을 뗀 신호가 오지 않아도 0.6초 뒤엔 해제
       });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
-        btn.addEventListener(type, () => {
-          clearTimeout(timer);
-          timer = setTimeout(() => release(btn), 120); // 눌린 모습이 잠깐은 보이도록
-        });
+      btn.addEventListener('pointerup', () => releaseSoon(120)); // 눌린 모습이 잠깐은 보이도록
+      btn.addEventListener('pointercancel', () => releaseSoon(0));
+
+      // 클릭하면(지도로 이동) 표시를 모두 끔. 마우스가 버튼 위에 남아 있어도
+      // 한 번 벗어났다 다시 올라오기 전까지는 마우스 올림 표시를 다시 붙이지 않음
+      btn.addEventListener('click', () => {
+        btn.blur();
+        setTimeout(() => reset(btn), 120);
       });
-      btn.addEventListener('click', () => btn.blur());
     });
 
-    document.addEventListener('visibilitychange', releaseAll);
-    window.addEventListener('pageshow', releaseAll); // 뒤로 가기(bfcache)로 돌아왔을 때
+    // 지도 앱·새 탭에서 돌아오거나, 뒤로 가기로 돌아오거나, 창을 오갈 때 무조건 원래 모양으로
+    document.addEventListener('visibilitychange', resetAll);
+    window.addEventListener('pageshow', resetAll);
+    window.addEventListener('focus', resetAll);
+    window.addEventListener('blur', resetAll);
   }
 
   /**

@@ -77,7 +77,7 @@ const CONFIG = {
       { role: "어머니", name: "임애경", bank: "하나은행", number: "248-910004-17807" }
     ],
     bride: [
-      { role: "신부", name: "김우영", bank: "하나은행", number: "000-000-000000" },
+      { role: "신부", name: "김우영", bank: "하나은행", number: "1002-859-478599" },
       { role: "아버지", name: "김종만", bank: "기업은행", number: "000-000-000000" },
       { role: "어머니", name: "마남숙", bank: "농협은행", number: "000-000-000000" }
     ]
@@ -97,7 +97,7 @@ const CONFIG = {
 
   // ── 링크 공유 시 나타나는 문구 ──
   meta: {
-    title: "우영 🍀 정원 결혼합니다",
+    title: "정원 🍀 우영 결혼합니다",
     description: "2026년 5월 9일, 소중한 분들을 초대합니다."
   }
 };
