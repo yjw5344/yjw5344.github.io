@@ -45,9 +45,7 @@ const CONFIG = {
     tel: "02-784-0000",
     mapLinks: {
       kakao: "https://kko.to/B9qaW_Ru0X",
-      naver: "https://naver.me/FlBIW5PC",
-      // 모바일에서 네이버지도 앱을 바로 열 때 쓰는 좌표 (네이버 플레이스 '더파티움' 기준)
-      naverApp: { lat: 37.5280281, lng: 126.9226506, name: "더파티움 여의도" }
+      naver: "https://naver.me/FlBIW5PC"
     },
     // 약도 아래 교통 안내 (label: 구분, text: 내용)
     transport: [

@@ -652,6 +652,11 @@
 
     /** 탭을 바꾸고 안내 섹션 맨 위가 화면 맨 위에 오도록 (하단 메뉴 '안내'와 같은 위치) */
     const selectAndShow = (tab, focus) => {
+      // 이미 선택된 탭을 다시 누르면 아무것도 하지 않음 (다른 탭으로 바뀔 때만 섹션으로 이동)
+      if (tab.classList.contains('is-active')) {
+        if (focus) tab.focus({ preventScroll: true });
+        return;
+      }
       const top = section.getBoundingClientRect().top;
       if (top < -2) {
         // 이미 섹션 아래쪽까지 내려와 있으면: 먼저 섹션 맨 위로 즉시 이동한 뒤 탭 전환
@@ -717,7 +722,6 @@
     }
     $('#kakaoMapBtn').href = w.mapLinks.kakao || '#';
     $('#naverMapBtn').href = w.mapLinks.naver || '#';
-    initNaverAppLink(w.mapLinks);
     initPressFeedback($$('.location__links .btn'));
 
     $('#copyAddressBtn').addEventListener('click', () => {
@@ -773,46 +777,6 @@
     window.addEventListener('pageshow', resetAll);
     window.addEventListener('focus', resetAll);
     window.addEventListener('blur', resetAll);
-  }
-
-  /**
-   * 네이버지도: 모바일에서는 앱(nmap://)을 바로 열고, 앱이 없으면 웹 지도로.
-   * naver.me 단축 링크를 새 창으로 열면 (특히 카카오톡 안에서) 앱으로 넘어가지 않고 웹이 열림.
-   */
-  function initNaverAppLink(links) {
-    const app = links.naverApp;
-    const webUrl = links.naver;
-    if (!app || !webUrl) return;
-
-    const ua = navigator.userAgent;
-    const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!isAndroid && !isIOS) return; // PC는 기존처럼 웹 지도
-
-    const query = `lat=${app.lat}&lng=${app.lng}&name=${encodeURIComponent(app.name)}&appname=${encodeURIComponent(location.hostname || 'wedding')}`;
-
-    $('#naverMapBtn').addEventListener('click', (e) => {
-      e.preventDefault();
-
-      // 앱을 열어 보고, 1.5초 안에 화면을 떠나지 않으면(앱 없음·앱 열기 막힘) 웹 지도로
-      let left = false;
-      const onHide = (ev) => { if (ev.type === 'pagehide' || document.hidden) left = true; };
-      document.addEventListener('visibilitychange', onHide);
-      window.addEventListener('pagehide', onHide);
-
-      location.href = isAndroid
-        // 안드로이드: 앱이 없으면 브라우저가 fallback URL(웹 지도)로 이동.
-        // 일부 인앱 브라우저·PC 크롬의 모바일 흉내 모드는 intent://를 무시하므로 아래 타이머가 대신 처리
-        ? `intent://place?${query}#Intent;scheme=nmap;package=com.nhn.android.nmap;`
-          + `S.browser_fallback_url=${encodeURIComponent(webUrl)};end`
-        : `nmap://place?${query}`;
-
-      setTimeout(() => {
-        document.removeEventListener('visibilitychange', onHide);
-        window.removeEventListener('pagehide', onHide);
-        if (!left && !document.hidden) location.href = webUrl;
-      }, 1500);
-    });
   }
 
   /* ═══════════════════════════════════════════
@@ -1390,21 +1354,42 @@
   }
 
   /** 섹션 위쪽 여백(padding)을 건너뛰고 내용 시작점이 화면 위에 오도록 이동 */
+  let cancelScrollFix = null; // 직전 이동의 '도착 위치 보정' 예약 취소 함수
+
   function scrollToSection(section) {
+    if (cancelScrollFix) cancelScrollFix();
+
     // 섹션이 한 화면 높이라, 섹션 맨 위를 화면 맨 위에 맞추면 섹션 전체가 한 화면에 보임
     const go = (behavior) => {
       const top = section.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: Math.max(0, top), behavior }); // 기본은 html의 scroll-behavior: smooth
     };
     go();
-    // 이동 중에 위쪽 사진(약도 등)이 늦게 불러와져 높이가 바뀌면 도착 위치가 어긋나므로, 끝난 뒤 한 번 보정
-    const fix = () => {
-      if (Math.abs(section.getBoundingClientRect().top) > 2) go('instant');
+
+    // 이동 중에 위쪽 사진(약도 등)이 늦게 불러와져 높이가 바뀌면 도착 위치가 어긋나므로, 끝난 뒤 한 번 보정.
+    // 단, 사용자가 직접 스크롤·터치하면 보정을 취소 (안 그러면 사용자가 스크롤을 멈출 때
+    // 섹션 맨 위로 다시 끌려 올라감. iOS는 scrollend가 없어 0.9초 타이머로 보정하므로 특히 잘 생김)
+    const USER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    let timer;
+    const cancel = () => {
+      clearTimeout(timer);
+      window.removeEventListener('scrollend', fix);
+      USER_INPUT.forEach((type) => window.removeEventListener(type, cancel, true));
+      if (cancelScrollFix === cancel) cancelScrollFix = null;
     };
+    function fix() {
+      cancel();
+      const off = Math.abs(section.getBoundingClientRect().top);
+      if (off > 2 && off < 200) go('instant'); // 조금 어긋난 경우만 (멀리 떨어져 있으면 건드리지 않음)
+    }
+    USER_INPUT.forEach((type) => window.addEventListener(type, cancel, { capture: true, passive: true }));
+    cancelScrollFix = cancel;
+
     if ('onscrollend' in window) {
       window.addEventListener('scrollend', fix, { once: true });
+      timer = setTimeout(cancel, 2000); // 스크롤이 일어나지 않아 scrollend가 안 오면 예약만 정리
     } else {
-      setTimeout(fix, 900);
+      timer = setTimeout(fix, 900);
     }
   }
 
