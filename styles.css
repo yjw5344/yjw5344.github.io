@@ -550,7 +550,7 @@ a {
   /* 'Happy Time'은 글꼴 파일이 없어 현재는 마루부리(네이버 CDN)로 표시됨 */
   font-family: 'Happy Time', 'MaruBuri', serif;
   font-style: italic;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: 0.6em;
   text-indent: 0.6em;   /* 마지막 글자 뒤 간격만큼 앞을 밀어 가운데 정렬 보정 */
@@ -597,14 +597,14 @@ a {
 /* ─── Countdown ─── */
 /* 예식 일정 섹션의 달력 아래에 표시 (밝은 배경용 색) */
 .countdown {
-  margin-top: 3.5rem;   /* 달력과 카운트다운 사이 56px */
+  margin-top: 3.5rem;   /* 달력과 카운트다운 사이 56px (= 날짜 문구와 달력 사이) */
   text-align: center;
   color: var(--color-forest);
 }
 
 .countdown__label {
-  font-family: var(--font-serif);
-  font-size: 0.9375rem;
+  font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 3px;
   color: var(--color-text-light);
@@ -635,8 +635,8 @@ a {
 }
 
 .countdown__unit {
-  font-family: var(--font-serif);
-  font-size: 0.8125rem;
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 2px;
   color: var(--color-text-muted);
@@ -644,7 +644,7 @@ a {
 }
 
 .countdown__sep {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.5rem;
   font-weight: 500;
   color: var(--color-sage-light);
@@ -662,8 +662,7 @@ a {
 }
 
 .greeting__text {
-  /* 화면 폭에 맞춰 17~20px (가장 긴 줄이 한 줄에 들어가는 범위) */
-  font-size: clamp(1.0625rem, 4.7vw, 1.25rem);
+  font-size: 18px;
   word-break: keep-all;
   font-weight: 500;
   line-height: 2;
@@ -678,22 +677,33 @@ a {
   line-height: 2.2;
   color: var(--color-text);
   letter-spacing: 1px;
-}
-
-.greeting__parents .parent-row {
-  display: flex;
+  /* 블록은 가운데에 두고, 두 줄은 열을 맞춰 정렬
+     열: 부모 이름 | 의 | 아들·딸 | 신랑·신부 이름 */
+  width: fit-content;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  column-gap: 0.5rem;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
 }
 
-.greeting__parents .parent-dot {
-  color: var(--color-sage);
-  font-size: 0.5rem;
+/* 줄 묶음은 없애고 안의 칸들이 바로 표의 칸이 되도록 */
+.greeting__parents .parent-row {
+  display: contents;
+}
+
+/* '딸'을 위 줄 '아들'의 가운데에 맞춤 (start: 왼쪽, end: '들'에 맞춤) */
+.greeting__parents .parent-rel {
+  justify-self: center;
+}
+
+.greeting__parents .parent-name {
+  font-weight: 700;
 }
 
 .greeting__parents .child-name {
-  font-weight: 500;
+  font-weight: 700;
+  justify-self: end;   /* 신랑·신부 이름은 오른쪽 끝에 맞춤 */
   color: var(--color-forest);
 }
 
@@ -784,6 +794,540 @@ a {
 }
 
 /* ═══════════════════════════════════════════
+   Info Section (안내) — 세부 내용은 추후 추가
+   ═══════════════════════════════════════════ */
+.info {
+  background:
+    radial-gradient(ellipse 250px 200px at 85% 25%, rgba(139,158,126,0.06) 0%, transparent 70%),
+    var(--color-warm-white);
+}
+
+/* 안내 섹션: 높이는 다른 섹션과 같이 한 화면. 탭은 맨 위에 붙이고,
+   탭 아래 남는 공간의 세로 가운데에 내용을 배치 */
+.section.info {
+  justify-content: flex-start;
+}
+
+.section.info .section__inner,
+.info__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.section.info .info__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* 탭 아래 공간의 세로 가운데 */
+  margin-top: 0;
+  padding: 1.5rem 0;
+}
+
+.main-content .section.info,
+body.has-action-bar .main-content .section.info {
+  padding-top: var(--safe-top);   /* 탭을 섹션 맨 위에 바로 붙임 */
+}
+
+/* 안내 탭 (식사 안내 / 포토부스 / 사진 올리기): 밑줄형 탭 */
+.info__tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(139, 158, 126, 0.35);
+}
+
+.info__tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  transition: color var(--transition);
+}
+
+/* 선택된 탭: 짙은 초록 글씨 + 아래 굵은 밑줄 */
+.info__tab::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-forest);
+  transform: scaleX(0);
+  transition: transform var(--transition);
+}
+
+.info__tab.is-active {
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
+.info__tab.is-active::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .info__tab:not(.is-active):hover {
+    color: var(--color-text);
+  }
+}
+
+.info__tab:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: -4px;
+  border-radius: var(--radius-sm);
+}
+
+.info__panel {
+  margin-top: var(--spacing-lg);
+  min-height: 8rem;   /* 내용이 들어갈 자리 (탭을 바꿔도 높이가 크게 출렁이지 않게) */
+  text-align: center;
+}
+
+/* 식사 안내 탭: 상자·그림자 없이 항목만 정리한 단정한 목록 */
+.info__list {
+  text-align: left;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  padding: 0 0.25rem;
+}
+
+.info__row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.75rem 0;   /* 항목 사이 24px */
+}
+
+.info__row dt {
+  flex: 0 0 4.5rem;
+  font-size: 0.875rem;      /* 14px */
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--color-sage);
+}
+
+.info__row dd {
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+  font-size: 0.9375rem;     /* 15px */
+  color: var(--color-text);
+}
+
+.info__row dd small {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+/* 아래 안내: 왼쪽 정렬 + 작은 점(꼭지)으로 항목 구분, 가는 선으로 위 목록과 구분 */
+.info__prose {
+  margin-top: 1.25rem;
+  padding: 1.25rem 0.25rem 0;
+  border-top: 1px solid rgba(139, 158, 126, 0.3);
+  list-style: none;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;     /* 15px, 위 목록 내용과 같은 크기 */
+  line-height: 1.75;
+  color: var(--color-text-light);
+  word-break: keep-all;
+}
+
+.info__prose li {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.info__prose li + li {
+  margin-top: 1.25rem;
+}
+
+/* 꼭지 아래 보조 설명: 위 목록의 작은 회색 글씨와 같은 모양으로, 꼭지 글자 시작 위치에 맞춤 */
+.info__prose li small {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;     /* 13px */
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.info__prose li::before {
+  content: '';
+  position: absolute;
+  left: 0.125rem;
+  top: 0.8em;               /* 첫 줄 글자 가운데 높이 */
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-sage);
+}
+
+/* 포토부스 탭: 그림 + 안내 문구 (가운데 정렬) */
+.info__booth-img {
+  display: block;
+  width: min(62%, 15rem);
+  height: auto;
+  margin: 0 auto var(--spacing-md);
+}
+
+.info__booth-desc {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;     /* 15px, 식사 탭 내용과 같은 크기 */
+  line-height: 1.85;
+  color: var(--color-text-light);
+  word-break: keep-all;
+}
+
+/* ─── 사진 올리기 탭 ───
+   머리글(제목·안내) → 보내는 분 한 줄 → 점선 업로드 영역 → 진행 카드
+   글꼴은 모두 Noto Sans KR */
+#infoPanelUpload {
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.uploader {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+  word-break: keep-all;
+}
+
+/* 이벤트 배지: 초록 위주 화면에서 선물 안내가 눈에 띄도록 따뜻한 갈색 */
+.uploader__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.875rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-brown);
+  background: rgba(168, 149, 120, 0.12);
+  border: 1px solid rgba(168, 149, 120, 0.3);
+  border-radius: 999px;
+}
+
+.uploader__desc {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-text-light);
+  margin-bottom: 1.75rem;
+}
+
+.uploader__desc strong {
+  font-weight: 600;
+  color: var(--color-brown);
+}
+
+/* 보내는 분: 라벨과 입력칸을 한 줄에, 밑줄만 */
+.uploader__name {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0 0.25rem;
+  border-bottom: 1px solid rgba(139, 158, 126, 0.4);
+  text-align: left;
+  transition: border-color var(--transition);
+}
+
+.uploader__name:focus-within {
+  border-color: var(--color-forest);
+}
+
+.uploader__name-label {
+  flex: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-sage);
+}
+
+/* 16px 미만이면 iOS Safari가 누를 때 화면을 확대하므로 16px */
+.uploader__name-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.uploader__name-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* 업로드 영역: 점선 테두리 카드 + 원형 아이콘 */
+.uploader__drop {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1rem 1.375rem;
+  border: 1.5px dashed rgba(139, 158, 126, 0.6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(197, 210, 188, 0.22), rgba(197, 210, 188, 0.08));
+  transition: background var(--transition), border-color var(--transition), transform 0.15s ease, opacity var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uploader__drop-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  color: var(--color-white);
+  background: var(--color-forest);
+  box-shadow: 0 6px 16px rgba(74, 94, 59, 0.22);
+}
+
+.uploader__drop-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.uploader__drop-sub {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* 고른 파일 미리보기: 3칸 격자 + 빼기(×) + 추가(+) + 보내기 */
+.picked {
+  text-align: left;
+}
+
+.picked__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.625rem;
+  padding: 0 0.125rem;
+}
+
+.picked__count {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.picked__count b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.picked__clear {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.25rem 0;
+}
+
+.picked__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  list-style: none;
+}
+
+.picked__item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(197, 210, 188, 0.35);
+}
+
+.picked__item img,
+.picked__item video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* 미리보기를 못 그리는 사진(HEIC 등): 확장자만 */
+.picked__item.is-noimg::after {
+  content: attr(data-ext);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-sage);
+}
+
+.picked__badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding-left: 2px;
+  font-size: 9px;
+  color: var(--color-white);
+  background: rgba(30, 36, 26, 0.55);
+  border-radius: 50%;
+}
+
+/* 빼기 버튼: 보이는 원은 작게, 누르는 영역은 넉넉하게 */
+.picked__remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 0;
+}
+
+.picked__remove::before {
+  content: '×';
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-white);
+  background: rgba(30, 36, 26, 0.6);
+  border-radius: 50%;
+}
+
+.picked__add {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  font-size: 12px;
+  color: var(--color-forest);
+  border: 1.5px dashed rgba(139, 158, 126, 0.6);
+  border-radius: 10px;
+  background: rgba(197, 210, 188, 0.12);
+}
+
+.picked__add span {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.picked__send {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 0.875rem;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  background: var(--color-forest);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(74, 94, 59, 0.2);
+  transition: background var(--transition), transform 0.15s ease;
+}
+
+.picked__send:active {
+  background: var(--color-forest-dark);
+  transform: scale(0.985);
+}
+
+/* 업로드 영역 아래 안내: 작은 점 + 짧은 줄 */
+.uploader__notes {
+  margin-top: 0.875rem;
+  padding: 0 0.25rem;
+  list-style: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.uploader__notes li {
+  position: relative;
+  padding-left: 0.875rem;
+}
+
+.uploader__notes li + li {
+  margin-top: 0.25rem;
+}
+
+.uploader__notes li::before {
+  content: '';
+  position: absolute;
+  left: 0.125rem;
+  top: 0.75em;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-sage);
+}
+
+.uploader__notes b {
+  font-weight: 500;
+  color: var(--color-text-light);
+}
+
+.uploader__drop:active {
+  transform: scale(0.985);
+  background: rgba(197, 210, 188, 0.32);
+}
+
+@media (hover: hover) {
+  .uploader__drop:hover {
+    border-color: var(--color-forest);
+    background: rgba(197, 210, 188, 0.3);
+  }
+}
+
+.uploader__drop:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 3px;
+}
+
+.uploader__drop.is-disabled {
+  opacity: 0.55;
+}
+
+.uploader__drop:disabled {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+}
+
+/* ═══════════════════════════════════════════
    Location Section
    ═══════════════════════════════════════════ */
 .location {
@@ -810,14 +1354,6 @@ a {
   font-weight: 500;
   color: var(--color-text-muted);
   line-height: 1.6;
-}
-
-.location__tel {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  margin-top: 0.25rem;
 }
 
 .location__copy {
@@ -899,20 +1435,28 @@ a {
   filter: none;
 }
 
-.location__links .btn:active {
+/* 눌림 표시는 :active 대신 JS가 붙이는 .is-pressed로
+   (모바일에서 누르는 도중 지도 앱으로 넘어가면 :active가 풀리지 않고 남기 때문) */
+.location__links .btn.is-pressed {
   background: var(--color-forest);
   border-color: var(--color-forest);
   color: var(--color-white);
   filter: none;
 }
 
-@media (hover: hover) {
-  .location__links .btn:hover {
-    background: var(--color-forest);
-    border-color: var(--color-forest);
-    color: var(--color-white);
+/* 마우스를 올렸을 때는 옅게만 (마우스가 있는 PC에서만) */
+@media (hover: hover) and (pointer: fine) {
+  .location__links .btn:hover:not(.is-pressed) {
+    background: rgba(197, 210, 188, 0.25);
+    border-color: var(--color-sage);
+    color: var(--color-forest);
     filter: none;
   }
+}
+
+.location__links .btn:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
 }
 
 /* ─── Calendar (inline in location) ─── */
@@ -932,7 +1476,7 @@ a {
   letter-spacing: 1px;
   line-height: 1.6;
   color: var(--color-text);
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: 3.5rem;   /* 날짜 문구와 달력 사이 (56px) */
 }
 
 .schedule {
@@ -1035,6 +1579,19 @@ a {
   font-weight: 300;
   color: var(--color-text-light);
   margin-bottom: var(--spacing-lg);
+}
+
+/* 계좌 아래 화환 안내: 위 계좌 상자와 같은 폭 */
+.account__notice {
+  max-width: 400px;
+  margin: var(--spacing-md) auto 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--color-text-light);
+  text-align: center;
+  word-break: keep-all;
 }
 
 /* ─── Accordion ─── */
@@ -1228,36 +1785,6 @@ a {
 }
 
 /* ═══════════════════════════════════════════
-   Footer
-   ═══════════════════════════════════════════ */
-.footer {
-  padding:
-    var(--spacing-lg)
-    calc(var(--gutter) + var(--safe-right))
-    calc(var(--spacing-lg) + var(--safe-bottom))
-    calc(var(--gutter) + var(--safe-left));
-  text-align: center;
-  background:
-    linear-gradient(180deg, var(--color-warm-white) 0%, rgba(139,158,126,0.08) 100%);
-  border-top: 1px solid rgba(139, 158, 126, 0.15);
-}
-
-.footer__leaf {
-  margin-bottom: var(--spacing-sm);
-  display: flex;
-  justify-content: center;
-  opacity: 0.6;
-}
-
-.footer__text {
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  font-weight: 300;
-  color: var(--color-text-muted);
-  letter-spacing: 2px;
-}
-
-/* ═══════════════════════════════════════════
    Loading Placeholder
    ═══════════════════════════════════════════ */
 .loading-placeholder {
@@ -1377,11 +1904,6 @@ a {
     min-height: 0;
   }
 
-  /* PC: 인사말 글자 크기 18px (본문 폭 360px 안에 가장 긴 줄이 들어가는 크기) */
-  .greeting__text {
-    font-size: 1.125rem;
-  }
-
   /* 섹션 아래에 하단 메뉴 높이만큼 더 비워 두던 여백도 PC에서는 빼서 위아래를 같게 (40px) */
   body.has-action-bar .main-content .section:not(.hero) {
     padding-bottom: var(--spacing-lg);
@@ -1417,10 +1939,6 @@ a {
 body.has-action-bar .section:not(.hero) {
   padding-top: 2.5rem;
   padding-bottom: calc(2.5rem + var(--action-bar-h) + var(--safe-bottom));
-}
-
-body.has-action-bar .footer {
-  padding-bottom: calc(var(--spacing-lg) + var(--action-bar-h) + var(--safe-bottom));
 }
 
 body.has-action-bar .toast {
@@ -1471,7 +1989,8 @@ body.has-action-bar .toast {
 }
 
 .action-bar__tab {
-  flex: 1 1 0;
+  /* 메뉴 7개: 글자 길이만큼 자리를 잡고 남는 폭을 나눠 가짐 (긴 이름도 잘리지 않게) */
+  flex: 1 1 auto;
   min-width: 0;
   min-height: 52px;
   display: flex;
@@ -1507,187 +2026,38 @@ body.has-action-bar .toast {
 }
 
 /* 업로드 버튼: 글자가 길어 폭만 조금 넓게 (모양은 다른 버튼과 동일) */
-.action-bar__tab--upload {
-  flex-grow: 1.2;
-}
-
 .action-bar__tab.is-disabled {
   opacity: 0.55;
 }
 
-/* ═══════════════════════════════════════════
-   Bottom Sheet (Upload)
-   ═══════════════════════════════════════════ */
-.sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 9500;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.sheet__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(30, 36, 26, 0.5);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.sheet__panel {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
-  max-height: 90svh;
-  display: flex;
-  flex-direction: column;
-  background: var(--color-warm-white);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.15);
-  transform: translateY(100%);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.sheet.is-open .sheet__backdrop {
-  opacity: 1;
-}
-
-.sheet.is-open .sheet__panel {
-  transform: translateY(0);
-}
-
-.sheet__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 0.75rem 0.5rem 1.5rem;
-  flex-shrink: 0;
-}
-
-.sheet__title {
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
-  font-weight: 400;
-  letter-spacing: 2px;
-  color: var(--color-forest);
-}
-
-.sheet__close {
-  width: 44px;
-  height: 44px;
-  font-size: 1.75rem;
-  line-height: 1;
-  color: var(--color-text-muted);
-}
-
-.sheet__body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 0 calc(1.5rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
-}
-
-/* ─── Form ─── */
-.form {
-  font-family: var(--font-sans);
-  text-align: left;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.form__desc {
-  font-size: 1rem;
-  font-weight: 300;
-  line-height: 1.7;
-  color: var(--color-text-light);
-  margin-bottom: 1.25rem;
-}
-
-.form__row {
-  border: 0;
-  margin: 0 0 1.125rem;
-  padding: 0;
-  min-width: 0;
-}
-
-.form__label {
-  display: block;
-  padding: 0;
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
-  font-weight: 400;
-  color: var(--color-text);
-}
-
-.form__label small {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  color: var(--color-text-muted);
-}
-
-/* 16px 이상이어야 iOS Safari가 입력 시 화면을 확대하지 않음 */
-.form__input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0.75rem 0.875rem;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 300;
-  color: var(--color-text);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  -webkit-appearance: none;
-  appearance: none;
-  transition: border-color var(--transition);
-}
-
-.form__input:focus {
-  outline: none;
-  border-color: var(--color-sage);
-}
-
-.form__submit {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 0.25rem;
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  font-weight: 400;
-  letter-spacing: 1px;
-  color: var(--color-white);
-  background: var(--color-forest);
-  border-radius: var(--radius-md);
-  transition: background var(--transition), opacity var(--transition);
-}
-
-.form__submit:active {
-  background: var(--color-forest-dark);
-}
-
-.form__submit:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-/* ─── Upload progress ─── */
+/* ─── Upload progress (사진 올리기 탭) ─── */
 .upload {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
+  padding: 1rem 1.125rem;
+  text-align: left;
+  background: var(--color-bg-card);
+  border: 1px solid rgba(139, 158, 126, 0.25);
+  border-radius: var(--radius-lg);
 }
 
 .upload__summary {
   display: flex;
   justify-content: space-between;
-  font-size: 1rem;
+  align-items: baseline;
+  font-size: 14px;
   color: var(--color-text);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+
+.upload__pct {
+  font-weight: 600;
+  color: var(--color-forest);
+  font-variant-numeric: tabular-nums;
 }
 
 .upload__bar {
-  height: 6px;
-  background: var(--color-border);
+  height: 4px;
+  background: rgba(197, 210, 188, 0.5);
   border-radius: 100px;
   overflow: hidden;
 }
@@ -1695,7 +2065,7 @@ body.has-action-bar .toast {
 .upload__bar-fill {
   width: 0;
   height: 100%;
-  background: var(--color-sage);
+  background: linear-gradient(90deg, var(--color-sage), var(--color-forest));
   border-radius: inherit;
   transition: width 0.2s linear;
 }
@@ -1703,7 +2073,7 @@ body.has-action-bar .toast {
 .upload__list {
   list-style: none;
   margin-top: 0.75rem;
-  max-height: 14rem;
+  max-height: 12rem;
   overflow-y: auto;
 }
 
@@ -1712,9 +2082,8 @@ body.has-action-bar .toast {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0;
-  font-size: 0.9375rem;
-  font-weight: 300;
-  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+  border-bottom: 1px solid rgba(139, 158, 126, 0.15);
 }
 
 .upload__item:last-child {
@@ -1727,7 +2096,7 @@ body.has-action-bar .toast {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-text);
+  color: var(--color-text-light);
 }
 
 .upload__state {
@@ -1738,6 +2107,7 @@ body.has-action-bar .toast {
 
 .upload__item.is-done .upload__state {
   color: var(--color-forest);
+  font-weight: 500;
 }
 
 .upload__item.is-error .upload__state {
@@ -1746,16 +2116,20 @@ body.has-action-bar .toast {
 
 .upload__notice {
   margin-top: 0.75rem;
-  font-size: 0.9375rem;
-  font-weight: 300;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-align: center;
 }
 
 .upload__retry {
   width: 100%;
-  margin-top: 0.75rem;
   min-height: 44px;
+  margin-top: 0.75rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-forest);
+  border: 1px solid rgba(139, 158, 126, 0.45);
+  border-radius: var(--radius-md);
 }
 
 /* ═══════════════════════════════════════════
@@ -1774,12 +2148,12 @@ body.has-action-bar .toast {
 
   /* 예식 일정 */
   .schedule .section__title { margin-bottom: 0.5rem; }
-  .schedule__date { margin-bottom: 1.25rem; }
+  .schedule__date { margin-bottom: 2.5rem; }   /* 달력 위 여백 (40px) */
   .calendar { padding: 0.625rem 1rem; }
   .calendar__header { margin-bottom: 0.5rem; }
   .calendar__weekday { padding: 0.25rem 0; }
   .calendar__day { padding: 0.3125rem 0; }
-  .countdown { margin-top: 2.25rem; }
+  .countdown { margin-top: 2.5rem; }   /* 달력 아래 여백 = 달력 위 여백 (40px) */
   .countdown__label { margin-bottom: 0.5rem; }
 
   /* 오시는 길: 주소 복사 버튼 높이를 줄임 */
@@ -1820,12 +2194,6 @@ body.has-action-bar .toast {
   .photo-modal__container {
     padding-top: calc(1rem + var(--safe-top));
     padding-bottom: calc(2.5rem + var(--safe-bottom));
-  }
-
-  .sheet__panel {
-    max-height: 100vh;
-    max-height: 100svh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }
 

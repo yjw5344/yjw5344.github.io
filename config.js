@@ -18,6 +18,7 @@ const CONFIG = {
   // ── 메인 (히어로) ──
   groom: {
     name: "유정원",
+    firstName: "정원",  // 인사말 혼주 줄에 표시할 이름 (성 제외)
     nameEn: "Groom",
     father: "유용근",
     mother: "임애경",
@@ -27,6 +28,7 @@ const CONFIG = {
 
   bride: {
     name: "김우영",
+    firstName: "우영",  // 인사말 혼주 줄에 표시할 이름 (성 제외)
     nameEn: "Bride",
     father: "김종만",
     mother: "마남숙",
@@ -36,14 +38,16 @@ const CONFIG = {
 
   wedding: {
     date: "2027-03-07",
-    time: "12:00",
+    time: "12:10",
     venue: "더파티움 여의도",
     hall: "2층 파티움홀",
     address: "서울특별시 영등포구 은행로 30",
     tel: "02-784-0000",
     mapLinks: {
       kakao: "https://kko.to/B9qaW_Ru0X",
-      naver: "https://naver.me/FlBIW5PC"
+      naver: "https://naver.me/FlBIW5PC",
+      // 모바일에서 네이버지도 앱을 바로 열 때 쓰는 좌표 (네이버 플레이스 '더파티움' 기준)
+      naverApp: { lat: 37.5280281, lng: 126.9226506, name: "더파티움 여의도" }
     },
     // 약도 아래 교통 안내 (label: 구분, text: 내용)
     transport: [
@@ -68,9 +72,9 @@ const CONFIG = {
   // ── 마음 전하실 곳 ──
   accounts: {
     groom: [
-      { role: "신랑", name: "유정원", bank: "우리은행", number: "000-000-000000" },
-      { role: "아버지", name: "유용근", bank: "신한은행", number: "000-000-000000" },
-      { role: "어머니", name: "임애경", bank: "우리은행", number: "000-000-000000" }
+      { role: "신랑", name: "유정원", bank: "우리은행", number: "1002-645-492696" },
+      { role: "아버지", name: "유용근", bank: "우리은행", number: "1002-149-862315" },
+      { role: "어머니", name: "임애경", bank: "하나은행", number: "248-910004-17807" }
     ],
     bride: [
       { role: "신부", name: "김우영", bank: "하나은행", number: "000-000-000000" },
@@ -86,6 +90,7 @@ const CONFIG = {
     upload: {
       enabled: true,
       maxFileMB: 2048,        // 파일당 최대 크기 (Apps Script의 MAX_FILE_MB와 맞추기)
+      maxFiles: 20,           // 한 번에 보낼 수 있는 최대 개수 (더 고르면 앞의 20개만 전송)
       openFrom: ""            // 예: "2026-03-07" → 이 날짜부터 업로드 가능 (빈 문자열이면 항상 가능)
     }
   },

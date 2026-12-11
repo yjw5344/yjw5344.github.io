@@ -52,6 +52,8 @@
 - 파일 내용은 Apps Script를 거치지 않고 드라이브로 직접 갑니다. 그래서 Apps Script 요청 용량(약 50MB) 제한을 받지 않습니다.
 - 브라우저가 받는 것은 **파일 1개 전용 업로드 주소**뿐입니다. 계정 토큰이나 폴더 ID는 노출되지 않습니다.
 - 저장되는 파일 이름은 `20260307-131522_올린사람_원본파일명.jpg` 형식입니다.
+- 하객 한 명은 **한 번에 최대 20개**까지 고를 수 있습니다(`config.js`의 `interact.upload.maxFiles`). 다 보낸 뒤 다시 고르면 또 20개까지 보낼 수 있습니다.
+- 모든 하객을 합쳐 **1분에 업로드 시작 600건**까지 받습니다(`Code.gs`의 `RATE_LIMIT_PER_MIN`). 넘으면 "요청이 많아요" 안내와 함께 실패로 표시되고, '못 보낸 파일 다시 보내기'로 다시 보낼 수 있습니다.
 
 ## 문제 해결
 
@@ -61,3 +63,4 @@
 | 업로드가 `origin_not_allowed`로 실패 | `ALLOWED_ORIGINS`에 지금 접속한 주소(예: `http://localhost:8000`)가 있는지 |
 | 업로드가 `upload_closed`로 실패 | `UPLOAD_FROM` / `UPLOAD_UNTIL` 기간 |
 | `server_error` | Apps Script의 **실행** 메뉴에서 오류 로그 확인 (보통 속성 값 누락) |
+| "요청이 많아요"(`rate_limited`)가 자주 뜸 | `Code.gs`의 `RATE_LIMIT_PER_MIN` 값을 올리고 **새 버전으로 재배포** |

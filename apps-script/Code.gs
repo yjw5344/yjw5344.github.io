@@ -15,7 +15,9 @@
  */
 
 var DEFAULT_ORIGINS = ['https://yjw5344.github.io'];
-var RATE_LIMIT_PER_MIN = 120;   // 전체 요청 기준 분당 상한 (남용 방지)
+// 전체 하객 합산 분당 업로드 시작 상한 (남용 방지). 하객 30명이 동시에 20장씩 시작해도 여유.
+// ※ 값을 바꾼 뒤에는 Apps Script에서 [배포 → 배포 관리 → ✏️ → 새 버전]으로 재배포해야 반영됨
+var RATE_LIMIT_PER_MIN = 600;
 var TZ = 'Asia/Seoul';
 
 function doPost(e) {

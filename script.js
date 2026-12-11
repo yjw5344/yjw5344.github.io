@@ -311,13 +311,13 @@
     $('#heroVenue').textContent = [CONFIG.wedding.venue, CONFIG.wedding.hall].filter(Boolean).join(' ');
   }
 
-  /** 첫 화면용 날짜: "2027년 3월 7일 일요일 낮 12시" / "… 오전 10시30분" */
+  /** 첫 화면용 날짜: "2027년 3월 7일 일요일 낮 12시" / "… 오전 10시 30분" */
   function formatHeroDate(dateStr, timeStr) {
     const d = parseDateTime(dateStr, timeStr);
     const days = ['일', '월', '화', '수', '목', '금', '토'];
     const h = d.getHours();
     const period = h < 12 ? '오전' : h === 12 ? '낮' : '오후';
-    const min = d.getMinutes() ? `${d.getMinutes()}분` : '';
+    const min = d.getMinutes() ? ` ${d.getMinutes()}분` : '';
     return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일 ${period} ${h % 12 || 12}시${min}`;
   }
 
@@ -375,19 +375,21 @@
     function parentLine(father, mother, fatherDeceased, motherDeceased) {
       const fd = fatherDeceased ? ' deceased' : '';
       const md = motherDeceased ? ' deceased' : '';
-      return `<span class="${fd}">${father}</span> · <span class="${md}">${mother}</span>`;
+      return `<span class="parent-name${fd}">${father}</span> · <span class="parent-name${md}">${mother}</span>`;
     }
 
     const parentsHTML = `
       <div class="parent-row">
-        ${parentLine(g.father, g.mother, g.fatherDeceased, g.motherDeceased)}
-        <span class="parent-dot">●</span>
-        의 아들 <span class="child-name">${g.name}</span>
+        <span class="parent-names">${parentLine(g.father, g.mother, g.fatherDeceased, g.motherDeceased)}</span>
+        <span class="parent-of">의</span>
+        <span class="parent-rel">아들</span>
+        <span class="child-name">${g.firstName || g.name}</span>
       </div>
       <div class="parent-row">
-        ${parentLine(b.father, b.mother, b.fatherDeceased, b.motherDeceased)}
-        <span class="parent-dot">●</span>
-        의 딸 <span class="child-name">${b.name}</span>
+        <span class="parent-names">${parentLine(b.father, b.mother, b.fatherDeceased, b.motherDeceased)}</span>
+        <span class="parent-of">의</span>
+        <span class="parent-rel">딸</span>
+        <span class="child-name">${b.firstName || b.name}</span>
       </div>
     `;
 
@@ -617,6 +619,35 @@
   }
 
   /* ═══════════════════════════════════════════
+     Info Section (안내 탭)
+     ═══════════════════════════════════════════ */
+
+  function initInfoTabs() {
+    const tabs = [...document.querySelectorAll('.info__tab')];
+    if (!tabs.length) return;
+    const select = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      // 키보드: 좌우 화살표로 탭 이동
+      tab.addEventListener('keydown', (e) => {
+        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        select(tabs[(i + dir + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+
+  /* ═══════════════════════════════════════════
      Location Section
      ═══════════════════════════════════════════ */
 
@@ -625,7 +656,6 @@
     // 장소명과 홀을 한 줄로 (예: "더파티움 여의도 2층 파티움홀")
     $('#locationVenue').textContent = [w.venue, w.hall].filter(Boolean).join(' ');
     $('#locationAddress').textContent = w.address;
-    $('#locationTel').textContent = w.tel ? `Tel. ${w.tel}` : '';
     // 약도: 누르면 사진 보기 창으로 크게 표시
     const mapImg = $('#locationMapImg');
     mapImg.src = 'images/location/1.jpg';
@@ -654,9 +684,80 @@
     }
     $('#kakaoMapBtn').href = w.mapLinks.kakao || '#';
     $('#naverMapBtn').href = w.mapLinks.naver || '#';
+    initNaverAppLink(w.mapLinks);
+    initPressFeedback($$('.location__links .btn'));
 
     $('#copyAddressBtn').addEventListener('click', () => {
       copyToClipboard(w.address, '주소가 복사되었습니다');
+    });
+  }
+
+  /**
+   * 버튼 눌림 표시(.is-pressed)를 직접 켜고 끔.
+   * 모바일에서 누르는 도중 앱으로 넘어가면 :active가 풀리지 않아 돌아와도 눌린 채로 남으므로,
+   * 손을 떼거나 · 잠시 지나거나 · 페이지로 돌아오면 무조건 해제.
+   */
+  function initPressFeedback(buttons) {
+    const release = (btn) => btn.classList.remove('is-pressed');
+    const releaseAll = () => buttons.forEach(release);
+
+    buttons.forEach((btn) => {
+      let timer;
+      btn.addEventListener('pointerdown', () => {
+        btn.classList.add('is-pressed');
+        clearTimeout(timer);
+        timer = setTimeout(() => release(btn), 600); // 안전장치
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+        btn.addEventListener(type, () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => release(btn), 120); // 눌린 모습이 잠깐은 보이도록
+        });
+      });
+      btn.addEventListener('click', () => btn.blur());
+    });
+
+    document.addEventListener('visibilitychange', releaseAll);
+    window.addEventListener('pageshow', releaseAll); // 뒤로 가기(bfcache)로 돌아왔을 때
+  }
+
+  /**
+   * 네이버지도: 모바일에서는 앱(nmap://)을 바로 열고, 앱이 없으면 웹 지도로.
+   * naver.me 단축 링크를 새 창으로 열면 (특히 카카오톡 안에서) 앱으로 넘어가지 않고 웹이 열림.
+   */
+  function initNaverAppLink(links) {
+    const app = links.naverApp;
+    const webUrl = links.naver;
+    if (!app || !webUrl) return;
+
+    const ua = navigator.userAgent;
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!isAndroid && !isIOS) return; // PC는 기존처럼 웹 지도
+
+    const query = `lat=${app.lat}&lng=${app.lng}&name=${encodeURIComponent(app.name)}&appname=${encodeURIComponent(location.hostname || 'wedding')}`;
+
+    $('#naverMapBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+
+      // 앱을 열어 보고, 1.5초 안에 화면을 떠나지 않으면(앱 없음·앱 열기 막힘) 웹 지도로
+      let left = false;
+      const onHide = (ev) => { if (ev.type === 'pagehide' || document.hidden) left = true; };
+      document.addEventListener('visibilitychange', onHide);
+      window.addEventListener('pagehide', onHide);
+
+      location.href = isAndroid
+        // 안드로이드: 앱이 없으면 브라우저가 fallback URL(웹 지도)로 이동.
+        // 일부 인앱 브라우저·PC 크롬의 모바일 흉내 모드는 intent://를 무시하므로 아래 타이머가 대신 처리
+        ? `intent://place?${query}#Intent;scheme=nmap;package=com.nhn.android.nmap;`
+          + `S.browser_fallback_url=${encodeURIComponent(webUrl)};end`
+        : `nmap://place?${query}`;
+
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('pagehide', onHide);
+        if (!left && !document.hidden) location.href = webUrl;
+      }, 1500);
     });
   }
 
@@ -718,18 +819,6 @@
   }
 
   /* ═══════════════════════════════════════════
-     Footer
-     ═══════════════════════════════════════════ */
-
-  function initFooter() {
-    const dt = getWeddingDateTime();
-    const year = dt.getFullYear();
-    const month = String(dt.getMonth() + 1).padStart(2, '0');
-    const day = String(dt.getDate()).padStart(2, '0');
-    $('#footerText').textContent = `${CONFIG.groom.name} ♥ ${CONFIG.bride.name} — ${year}.${month}.${day}`;
-  }
-
-  /* ═══════════════════════════════════════════
      Loading Placeholders
      ═══════════════════════════════════════════ */
 
@@ -783,16 +872,13 @@
   }
 
   /* ═══════════════════════════════════════════
-     Bottom Sheets (Upload)
+     Scroll Lock (사진 보기 창)
      ═══════════════════════════════════════════ */
 
-  let sheetScrollY = 0;
-  let openSheetEl = null;
-  const sheetCloseGuards = new Map(); // sheet → () => boolean (false면 닫기 막음)
-
+  let savedScrollY = 0;
   function lockScroll() {
-    sheetScrollY = window.scrollY;
-    document.body.style.top = `-${sheetScrollY}px`;
+    savedScrollY = window.scrollY;
+    document.body.style.top = `-${savedScrollY}px`;
     document.body.classList.add('no-scroll');
   }
 
@@ -800,41 +886,7 @@
     document.body.classList.remove('no-scroll');
     document.body.style.top = '';
     // html의 scroll-behavior: smooth 때문에 맨 위에서 미끄러져 내려오지 않도록 즉시 복귀
-    window.scrollTo({ top: sheetScrollY, behavior: 'instant' });
-  }
-
-  function openSheet(sheet) {
-    if (openSheetEl) return;
-    openSheetEl = sheet;
-    sheet.hidden = false;
-    void sheet.offsetHeight; // 트랜지션 시작점 확정
-    sheet.classList.add('is-open');
-    lockScroll();
-    const closeBtn = $('.sheet__close', sheet);
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
-  }
-
-  function closeSheet(sheet) {
-    if (!sheet || sheet !== openSheetEl) return;
-    const guard = sheetCloseGuards.get(sheet);
-    if (guard && guard() === false) return;
-    sheet.classList.remove('is-open');
-    openSheetEl = null;
-    unlockScroll();
-    setTimeout(() => {
-      if (!sheet.classList.contains('is-open')) sheet.hidden = true;
-    }, 350);
-  }
-
-  function initSheets() {
-    $$('.sheet').forEach((sheet) => {
-      $$('[data-sheet-close]', sheet).forEach((el) => {
-        el.addEventListener('click', () => closeSheet(sheet));
-      });
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && openSheetEl) closeSheet(openSheetEl);
-    });
+    window.scrollTo({ top: savedScrollY, behavior: 'instant' });
   }
 
   /* ═══════════════════════════════════════════
@@ -985,15 +1037,16 @@
 
   function initUpload() {
     const cfg = CONFIG.interact && CONFIG.interact.upload;
-    const btn = $('#openUploadBtn');
+    const form = $('#uploadForm');
     if (!cfg || !cfg.enabled) {
-      btn.hidden = true;
+      form.hidden = true;
+      $('#uploadDesc').textContent = '사진 받기는 준비 중이에요. 조금만 기다려 주세요.';
       return false;
     }
 
-    const sheet = $('#uploadSheet');
     const input = $('#uploadInput');
     const pickBtn = $('#uploadPickBtn');
+    const pickLabel = $('#uploadPickLabel');
     const status = $('#uploadStatus');
     const list = $('#uploadList');
     const summaryText = $('#uploadSummaryText');
@@ -1002,36 +1055,148 @@
     const notice = $('#uploadNotice');
     const retryBtn = $('#uploadRetryBtn');
     const maxBytes = (cfg.maxFileMB || 2048) * 1024 * 1024;
+    const maxFiles = cfg.maxFiles || 20;
+
+    // 안내 문구를 config 값과 맞춤 (2048MB → 2GB)
+    const maxMB = cfg.maxFileMB || 2048;
+    const sizeLabel = maxMB >= 1024 ? `${+(maxMB / 1024).toFixed(1)}GB` : `${maxMB}MB`;
+    $('#uploadLimit').innerHTML = `한 번에 <b>${maxFiles}개</b>, 파일당 <b>${sizeLabel}</b>까지 보낼 수 있어요`;
 
     let uploading = false;
     let failed = [];
 
     const notOpenYet = cfg.openFrom && todayStr() < cfg.openFrom;
-    if (notOpenYet) btn.classList.add('is-disabled');
+    if (notOpenYet) pickBtn.classList.add('is-disabled');
 
-    btn.addEventListener('click', () => {
-      if (!backendUrl()) return showToast('사진 올리기는 준비 중입니다.');
+    const pickedBox = $('#pickedBox');
+    const pickedGrid = $('#pickedGrid');
+    const pickedCount = $('#pickedCount');
+    const sendBtn = $('#uploadSendBtn');
+    let picked = []; // 보내기 전 고른 파일: { file, mime, key, url }
+
+    function openPicker() {
+      if (uploading) return;
+      if (!backendUrl()) return showToast('사진 받기는 준비 중이에요.');
       if (notOpenYet) {
         const [, m, d] = cfg.openFrom.split('-').map(Number);
-        return showToast(`${m}월 ${d}일부터 사진을 올리실 수 있어요.`);
+        return showToast(`${m}월 ${d}일부터 보내실 수 있어요.`);
       }
-      openSheet(sheet);
-    });
+      input.click();
+    }
 
-    pickBtn.addEventListener('click', () => {
-      if (!uploading) input.click();
+    pickBtn.addEventListener('click', openPicker);
+
+    /** 고른 파일을 목록에 더함 (중복·형식·크기·개수 확인) */
+    function addPicked(files) {
+      let dup = 0, badType = 0, badSize = 0, over = 0;
+      files.forEach((file) => {
+        const key = `${file.name}|${file.size}|${file.lastModified}`;
+        if (picked.some((p) => p.key === key)) return dup++;
+        const mime = mediaMime(file);
+        if (!mime) return badType++;
+        if (file.size === 0 || file.size > maxBytes) return badSize++;
+        if (picked.length >= maxFiles) return over++;
+        picked.push({ file, mime, key, url: URL.createObjectURL(file) });
+      });
+      const msgs = [];
+      if (over) msgs.push(`${maxFiles}개까지만 고를 수 있어요.`);
+      if (badSize) msgs.push(`${sizeLabel}가 넘는 파일 ${badSize}개는 뺐어요.`);
+      if (badType) msgs.push(`사진·동영상이 아닌 파일 ${badType}개는 뺐어요.`);
+      if (dup && !msgs.length) msgs.push('이미 고른 파일이에요.');
+      if (msgs.length) showToast(msgs.join(' '));
+      renderPicked();
+    }
+
+    function removePicked(key) {
+      const i = picked.findIndex((p) => p.key === key);
+      if (i < 0) return;
+      URL.revokeObjectURL(picked[i].url);
+      picked.splice(i, 1);
+      renderPicked();
+    }
+
+    function clearPicked() {
+      picked.forEach((p) => URL.revokeObjectURL(p.url));
+      picked = [];
+      renderPicked();
+    }
+
+    function renderPicked() {
+      pickedGrid.innerHTML = '';
+      picked.forEach((p) => {
+        const li = document.createElement('li');
+        li.className = 'picked__item';
+
+        const isVideo = p.mime.startsWith('video/');
+        if (isVideo) {
+          const v = document.createElement('video');
+          v.src = `${p.url}#t=0.1`; // iOS에서 첫 장면이 보이도록
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = 'metadata';
+          li.appendChild(v);
+          const badge = document.createElement('span');
+          badge.className = 'picked__badge';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.textContent = '▶';
+          li.appendChild(badge);
+        } else {
+          const img = document.createElement('img');
+          img.src = p.url;
+          img.alt = '';
+          img.decoding = 'async';
+          // HEIC 등 브라우저가 못 그리는 사진은 확장자만 표시
+          img.onerror = () => {
+            img.remove();
+            li.classList.add('is-noimg');
+            li.dataset.ext = (p.file.name.split('.').pop() || '').toUpperCase();
+          };
+          li.appendChild(img);
+        }
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'picked__remove';
+        rm.setAttribute('aria-label', `${p.file.name} 빼기`);
+        rm.textContent = '×';
+        rm.addEventListener('click', () => removePicked(p.key));
+        li.appendChild(rm);
+
+        pickedGrid.appendChild(li);
+      });
+
+      if (picked.length && picked.length < maxFiles) {
+        const li = document.createElement('li');
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'picked__add';
+        add.innerHTML = '<span aria-hidden="true">+</span>추가';
+        add.addEventListener('click', openPicker);
+        li.appendChild(add);
+        pickedGrid.appendChild(li);
+      }
+
+      const has = picked.length > 0;
+      pickedBox.hidden = !has;
+      pickBtn.hidden = has;
+      if (has) {
+        const total = picked.reduce((sum, p) => sum + p.file.size, 0);
+        pickedCount.innerHTML = `<b>${picked.length}</b> / ${maxFiles}개 · ${formatBytes(total)}`;
+        sendBtn.textContent = `${picked.length}개 보내기`;
+      }
+    }
+
+    $('#pickedClear').addEventListener('click', clearPicked);
+
+    sendBtn.addEventListener('click', () => {
+      if (uploading || !picked.length) return;
+      const files = picked.map((p) => p.file);
+      clearPicked();
+      run(files);
     });
 
     retryBtn.addEventListener('click', () => {
       if (!uploading && failed.length) run(failed.map((it) => it.file));
-    });
-
-    sheetCloseGuards.set(sheet, () => {
-      if (uploading) {
-        showToast('업로드가 끝날 때까지 기다려 주세요.');
-        return false;
-      }
-      return true;
     });
 
     const onBeforeUnload = (e) => {
@@ -1042,7 +1207,9 @@
     input.addEventListener('change', () => {
       const files = Array.from(input.files || []);
       input.value = '';
-      if (files.length) run(files);
+      if (!files.length) return;
+      status.hidden = true; // 지난번 결과는 접고 새로 고른 목록을 보여 줌
+      addPicked(files); // 한 번에 보낼 수 있는 개수 제한은 여기서 (많은 하객이 동시에 올릴 때 안정성)
     });
 
     async function run(files) {
@@ -1080,10 +1247,9 @@
 
       status.hidden = false;
       retryBtn.hidden = true;
-      notice.textContent = '업로드가 끝날 때까지 이 화면을 닫지 말아 주세요.';
+      notice.textContent = '다 보낼 때까지 이 페이지를 열어 두세요.';
       uploading = true;
-      pickBtn.disabled = true;
-      pickBtn.textContent = '올리는 중...';
+      pickBtn.hidden = true; // 보내는 동안은 진행 카드만
       window.addEventListener('beforeunload', onBeforeUnload);
       render();
 
@@ -1092,7 +1258,7 @@
 
       for (let i = 0; i < valid.length; i++) {
         const it = valid[i];
-        summaryText.textContent = `${i + 1} / ${valid.length}개 올리는 중`;
+        summaryText.textContent = `${valid.length}개 중 ${i + 1}번째 보내는 중`;
         it.state.textContent = '준비 중';
         try {
           const { uploadUrl } = await postToBackend('upload_init', {
@@ -1122,28 +1288,27 @@
       }
 
       uploading = false;
-      pickBtn.disabled = false;
-      pickBtn.textContent = '사진·영상 더 선택하기';
+      pickBtn.hidden = false;
+      pickLabel.textContent = '더 보내기';
       window.removeEventListener('beforeunload', onBeforeUnload);
 
       failed = items.filter((it) => it.error && it.mime && it.file.size > 0 && it.file.size <= maxBytes);
       const failCount = items.length - doneCount;
       summaryText.textContent = failCount
-        ? `${doneCount}개 완료 · ${failCount}개 실패`
-        : `${doneCount}개 모두 전달 완료`;
+        ? `${doneCount}개 전달 · ${failCount}개 실패`
+        : `${doneCount}개 모두 잘 받았어요`;
       notice.textContent = doneCount
-        ? '소중한 사진과 영상 감사합니다 💚'
-        : '전달하지 못했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.';
+        ? '보내 주신 장면, 소중히 간직할게요 🌿'
+        : '보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
       retryBtn.hidden = failed.length === 0;
-      if (doneCount) showToast(`${doneCount}개의 사진·영상이 전달되었습니다. 감사합니다!`);
+      if (doneCount) showToast(`${doneCount}개 잘 받았어요. 고맙습니다!`);
     }
 
     return true;
   }
 
   function initActionBar() {
-    initSheets();
-    initUpload(); // 업로드가 꺼져 있으면 업로드 버튼만 숨김
+    initUpload(); // 업로드가 꺼져 있으면 사진 올리기 탭에 '준비 중'만 표시
     initSectionNav();
     $('#actionBar').hidden = false;
     document.body.classList.add('has-action-bar');
@@ -1173,8 +1338,20 @@
   /** 섹션 위쪽 여백(padding)을 건너뛰고 내용 시작점이 화면 위에 오도록 이동 */
   function scrollToSection(section) {
     // 섹션이 한 화면 높이라, 섹션 맨 위를 화면 맨 위에 맞추면 섹션 전체가 한 화면에 보임
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: Math.max(0, top) }); // html의 scroll-behavior: smooth 적용
+    const go = (behavior) => {
+      const top = section.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, top), behavior }); // 기본은 html의 scroll-behavior: smooth
+    };
+    go();
+    // 이동 중에 위쪽 사진(약도 등)이 늦게 불러와져 높이가 바뀌면 도착 위치가 어긋나므로, 끝난 뒤 한 번 보정
+    const fix = () => {
+      if (Math.abs(section.getBoundingClientRect().top) > 2) go('instant');
+    };
+    if ('onscrollend' in window) {
+      window.addEventListener('scrollend', fix, { once: true });
+    } else {
+      setTimeout(fix, 900);
+    }
   }
 
   /** 하단 바의 섹션 이동 버튼 + 현재 보고 있는 섹션 표시 */
@@ -1223,8 +1400,8 @@
     // Init sections that don't depend on image detection
     initPhotoModal();
     initLocation();
+    initInfoTabs();
     initAccounts();
-    initFooter();
     initActionBar();
     initScrollAnimations();
 

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" role="img" aria-label="포토부스 사진 두 장">
+  <!-- 포토부스 사진(4컷 스트립) 두 장: 한 장은 방명록, 한 장은 추억 -->
+  <defs>
+    <!-- 한 컷: 두 사람 실루엣 -->
+    <g id="cut">
+      <rect width="56" height="36" rx="2" fill="#dfe6d8"/>
+      <circle cx="21" cy="15" r="6" fill="#8B9E7E"/>
+      <path d="M11 36 C11 26 31 26 31 36 Z" fill="#8B9E7E"/>
+      <circle cx="36" cy="16" r="5.5" fill="#a8b89e"/>
+      <path d="M27 36 C27 27 45 27 45 36 Z" fill="#a8b89e"/>
+    </g>
+    <g id="strip">
+      <rect x="0" y="0" width="68" height="190" rx="3" fill="#ffffff" stroke="#4A5E3B" stroke-width="1.4"/>
+      <use href="#cut" x="6" y="8"/>
+      <use href="#cut" x="6" y="50"/>
+      <use href="#cut" x="6" y="92"/>
+      <use href="#cut" x="6" y="134"/>
+      <path d="M34 183.5 c-2-1.8-4-3.3-4-5 a2.1 2.1 0 0 1 4-0.9 a2.1 2.1 0 0 1 4 0.9 c0 1.7-2 3.2-4 5z" fill="#c98b8b"/>
+    </g>
+  </defs>
+
+  <!-- 은은한 바닥 원 -->
+  <ellipse cx="130" cy="200" rx="92" ry="10" fill="#8B9E7E" opacity="0.12"/>
+
+  <!-- 왼쪽 스트립 (방명록) -->
+  <g transform="translate(58 14) rotate(-8 34 95)">
+    <use href="#strip"/>
+  </g>
+  <!-- 오른쪽 스트립 (추억) -->
+  <g transform="translate(136 12) rotate(7 34 95)">
+    <use href="#strip"/>
+  </g>
+
+  <!-- 잎 장식 -->
+  <path d="M28 70 C34 58 46 58 48 66 C40 64 34 66 28 70Z" fill="#8B9E7E" opacity="0.55"/>
+  <path d="M30 70 L50 60" stroke="#4A5E3B" stroke-width="0.8" opacity="0.5"/>
+  <path d="M232 138 C226 126 214 126 212 134 C220 132 226 134 232 138Z" fill="#8B9E7E" opacity="0.55"/>
+  <path d="M230 138 L210 128" stroke="#4A5E3B" stroke-width="0.8" opacity="0.5"/>
+
+  <!-- 반짝임 -->
+  <path d="M40 30 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2z" fill="#a8b89e"/>
+  <path d="M222 40 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5-4.5 -4.5-1.5 4.5-1.5z" fill="#a8b89e"/>
+  <circle cx="226" cy="86" r="2" fill="#a8b89e"/>
+  <circle cx="34" cy="120" r="2" fill="#a8b89e"/>
+</svg>

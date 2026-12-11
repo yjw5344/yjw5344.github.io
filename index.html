@@ -187,7 +187,6 @@
         <div class="location__info animate-item" data-animate="fade-up">
           <p class="location__venue" id="locationVenue"></p>
           <p class="location__address" id="locationAddress"></p>
-          <p class="location__tel" id="locationTel"></p>
         </div>
         <button class="btn btn--text location__copy animate-item" data-animate="fade-up" id="copyAddressBtn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
@@ -212,6 +211,93 @@
       </svg>
     </div>
 
+    <!-- ─── Info Section (안내) ─── -->
+    <section class="section info" id="info">
+      <div class="section__inner">
+        <h2 class="sr-only">안내</h2>
+        <div class="info__content animate-item" data-animate="fade-up" id="infoContent">
+          <div class="info__tabs" role="tablist" aria-label="안내">
+            <button type="button" class="info__tab is-active" role="tab" id="infoTabMeal" aria-controls="infoPanelMeal" aria-selected="true">식사</button>
+            <button type="button" class="info__tab" role="tab" id="infoTabBooth" aria-controls="infoPanelBooth" aria-selected="false" tabindex="-1">포토부스</button>
+            <button type="button" class="info__tab" role="tab" id="infoTabUpload" aria-controls="infoPanelUpload" aria-selected="false" tabindex="-1">사진 올리기</button>
+          </div>
+          <!-- 각 탭의 세부 내용은 추후 추가 -->
+          <div class="info__panel" role="tabpanel" id="infoPanelMeal" aria-labelledby="infoTabMeal">
+            <dl class="info__list">
+              <div class="info__row"><dt>위치</dt><dd>지하 1층 연회장</dd></div>
+              <div class="info__row"><dt>식사 시간</dt><dd>예식 30분 전 ~ 1시간 30분 후</dd></div>
+              <div class="info__row"><dt>리필 안내</dt><dd>모든 메뉴 리필 가능<small>전복구이, 칠리새우, 모둠회 제외</small></dd></div>
+              <div class="info__row"><dt>주류·음료</dt><dd>무제한 제공</dd></div>
+            </dl>
+            <ul class="info__prose">
+              <li>4인 기준 한상차림입니다.<small>합석을 원하지 않으면 직원에게 말씀해 주세요.</small></li>
+              <li>1인상도 준비되어 있습니다.</li>
+              <li>세미뷔페도 자유롭게 이용하실 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="info__panel" role="tabpanel" id="infoPanelBooth" aria-labelledby="infoTabBooth" hidden>
+            <img class="info__booth-img" src="images/info/photobooth.svg" alt="포토부스 사진 두 장 그림" width="260" height="220" loading="lazy">
+            <p class="info__booth-desc">소중한 날을 기록할 수 있도록<br>포토부스를 준비했습니다.<br><br>한 장은 방명록에,<br>한 장은 추억으로 간직해 주세요.</p>
+          </div>
+          <div class="info__panel" role="tabpanel" id="infoPanelUpload" aria-labelledby="infoTabUpload" hidden>
+            <div class="uploader">
+              <span class="uploader__badge"><span aria-hidden="true">🏆</span> 베스트 포토 이벤트</span>
+              <p class="uploader__desc" id="uploadDesc">신랑 · 신부의 행복한 순간을 담아주세요 📸<br><br>가장 멋진 장면을 보내 주신 분께<br><strong>작은 감사의 선물</strong>을 드릴게요 🎁</p>
+
+              <div class="uploader__form" id="uploadForm">
+                <label class="uploader__name" for="uploaderName">
+                  <span class="uploader__name-label">보내는 분</span>
+                  <input class="uploader__name-input" type="text" id="uploaderName" maxlength="20" autocomplete="name" placeholder="이름을 남겨 주세요 (선택)">
+                </label>
+
+                <input type="file" id="uploadInput" accept="image/*,video/*" multiple hidden>
+                <button type="button" class="uploader__drop" id="uploadPickBtn">
+                  <span class="uploader__drop-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 18.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5v-10A1.5 1.5 0 014.5 7h3l1.8-2.5h5.4L16.5 7h3A1.5 1.5 0 0121 8.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  </span>
+                  <span class="uploader__drop-title" id="uploadPickLabel">사진·영상 선택</span>
+                  <span class="uploader__drop-sub">여러 개를 한 번에 고를 수 있어요</span>
+                </button>
+
+                <!-- 고른 사진·동영상 미리보기: 빼기(×) / 추가(+) 후 보내기 -->
+                <div class="picked" id="pickedBox" hidden>
+                  <div class="picked__head">
+                    <span class="picked__count" id="pickedCount"></span>
+                    <button type="button" class="picked__clear" id="pickedClear">모두 빼기</button>
+                  </div>
+                  <ul class="picked__grid" id="pickedGrid"></ul>
+                  <button type="button" class="picked__send" id="uploadSendBtn">보내기</button>
+                </div>
+
+                <ul class="uploader__notes">
+                  <li id="uploadLimit">한 번에 <b>20개</b>, 파일당 <b>2GB</b>까지 보낼 수 있어요</li>
+                </ul>
+
+                <div class="upload" id="uploadStatus" hidden>
+                  <div class="upload__summary">
+                    <span id="uploadSummaryText"></span>
+                    <span class="upload__pct" id="uploadSummaryPct">0%</span>
+                  </div>
+                  <div class="upload__bar"><div class="upload__bar-fill" id="uploadBarFill"></div></div>
+                  <ul class="upload__list" id="uploadList"></ul>
+                  <p class="upload__notice" id="uploadNotice">다 보낼 때까지 이 페이지를 열어 두세요.</p>
+                  <button type="button" class="upload__retry" id="uploadRetryBtn" hidden>못 보낸 파일 다시 보내기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Leaf Divider ─── -->
+    <div class="leaf-divider" aria-hidden="true">
+      <svg viewBox="0 0 200 30" preserveAspectRatio="none">
+        <path d="M80 15 Q90 5 100 15 Q110 25 120 15" stroke="var(--color-sage)" stroke-width="1" fill="none" opacity="0.5"/>
+        <path d="M92 12 C96 6 104 6 108 12 C104 9 96 9 92 12z" fill="var(--color-sage)" opacity="0.3"/>
+      </svg>
+    </div>
+
     <!-- ─── Account Section (축의금) ─── -->
     <section class="section account" id="account">
       <div class="section__inner">
@@ -222,7 +308,7 @@
           </svg>
         </div>
         <h2 class="section__title animate-item" data-animate="fade-up">마음 전하실 곳</h2>
-        <p class="account__desc animate-item" data-animate="fade-up">축하의 마음을 담아 축의금을 전달해 보세요.</p>
+        <p class="account__desc animate-item" data-animate="fade-up">소중한 마음 간직하며 행복하게 살겠습니다.</p>
 
         <!-- Groom Accounts -->
         <div class="accordion animate-item" data-animate="fade-up">
@@ -251,19 +337,15 @@
             <div class="accordion__panel-inner" id="brideAccountList"></div>
           </div>
         </div>
+
+        <!-- 화환 안내 -->
+        <p class="account__notice animate-item" data-animate="fade-up">
+          축하 화환은 정중히 사양합니다.<br><br>
+          화환 대신 쌀화환을 보내 주시면<br>
+          어려운 이웃에게 소중히 기부하겠습니다.
+        </p>
       </div>
     </section>
-
-    <!-- ─── Footer ─── -->
-    <footer class="footer">
-      <div class="footer__leaf" aria-hidden="true">
-        <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
-          <path d="M10 22 C4 17 1 11 5 5 C9 -1 10 5 10 10" stroke="var(--color-sage)" stroke-width="0.8" fill="var(--color-sage)" fill-opacity="0.15"/>
-          <path d="M10 22 C16 17 19 11 15 5 C11 -1 10 5 10 10" stroke="var(--color-sage)" stroke-width="0.8" fill="var(--color-sage)" fill-opacity="0.15"/>
-        </svg>
-      </div>
-      <p class="footer__text" id="footerText"></p>
-    </footer>
 
   </main>
 
@@ -286,52 +368,16 @@
         <svg class="action-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0113 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
         <span>오시는 길</span>
       </button>
+      <button type="button" class="action-bar__tab" data-target="info">
+        <svg class="action-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg>
+        <span>안내</span>
+      </button>
       <button type="button" class="action-bar__tab" data-target="account">
         <svg class="action-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
         <span>마음</span>
       </button>
-      <button type="button" class="action-bar__tab action-bar__tab--upload" id="openUploadBtn">
-        <svg class="action-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 18.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5v-10A1.5 1.5 0 014.5 7h3l1.8-2.5h5.4L16.5 7h3A1.5 1.5 0 0121 8.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <span>사진 올리기</span>
-      </button>
     </div>
   </nav>
-
-  <!-- ═══ Upload Sheet ═══ -->
-  <div class="sheet" id="uploadSheet" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" hidden>
-    <div class="sheet__backdrop" data-sheet-close></div>
-    <div class="sheet__panel">
-      <div class="sheet__header">
-        <h2 class="sheet__title" id="uploadTitle">사진·영상 올리기</h2>
-        <button type="button" class="sheet__close" data-sheet-close aria-label="닫기">&times;</button>
-      </div>
-      <div class="sheet__body form">
-        <p class="form__desc">
-          오늘 찍어 주신 사진과 영상을 원본 그대로 두 사람에게 전해 주세요.<br>
-          여러 개를 한 번에 고를 수 있어요.
-        </p>
-
-        <div class="form__row">
-          <label class="form__label" for="uploaderName">보내는 분 <small>(선택)</small></label>
-          <input class="form__input" type="text" id="uploaderName" maxlength="20" autocomplete="name" placeholder="성함을 남겨 주시면 누가 찍었는지 알 수 있어요">
-        </div>
-
-        <input type="file" id="uploadInput" accept="image/*,video/*" multiple hidden>
-        <button type="button" class="form__submit" id="uploadPickBtn">사진·영상 선택하기</button>
-
-        <div class="upload" id="uploadStatus" hidden>
-          <div class="upload__summary">
-            <span id="uploadSummaryText"></span>
-            <span id="uploadSummaryPct">0%</span>
-          </div>
-          <div class="upload__bar"><div class="upload__bar-fill" id="uploadBarFill"></div></div>
-          <ul class="upload__list" id="uploadList"></ul>
-          <p class="upload__notice" id="uploadNotice">업로드가 끝날 때까지 이 화면을 닫지 말아 주세요.</p>
-          <button type="button" class="btn btn--outline upload__retry" id="uploadRetryBtn" hidden>실패한 파일 다시 올리기</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script src="script.js"></script>
 </body>
