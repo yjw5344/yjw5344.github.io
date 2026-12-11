@@ -1425,7 +1425,60 @@
      Init
      ═══════════════════════════════════════════ */
 
+  /* ═══════════════════════════════════════════
+     Scroll Position Keep (보던 위치 유지)
+     아이폰 Safari는 지도 앱 등으로 넘어간 사이 메모리가 부족하면 뒤에 있는 탭을 내려 두었다가
+     돌아올 때 새로 불러옴. 그때 맨 위(첫 화면)로 돌아가지 않도록, 떠날 때 '어느 섹션의 어디쯤'을
+     저장해 두고 다시 불러오면 그 위치로 복원 (화면 좌표가 아니라 섹션 기준이라 사진이 늦게 불러와져도 정확)
+     ═══════════════════════════════════════════ */
+
+  const SCROLL_KEY = 'invite:scroll';
+  const SCROLL_KEEP_MS = 30 * 60 * 1000; // 30분 안에 돌아온 경우만 복원
+
+  function saveScrollPosition() {
+    try {
+      if (document.body.classList.contains('no-scroll')) return; // 사진 보기 창이 열려 있을 때는 건너뜀
+      const sections = [...document.querySelectorAll('main section[id]')];
+      // 화면 맨 위에 걸쳐 있는 섹션 (그 섹션 맨 위에서 얼마나 내려와 있는지 함께 저장)
+      let current = sections[0];
+      sections.forEach((sec) => { if (sec.getBoundingClientRect().top <= 1) current = sec; });
+      if (!current) return;
+      sessionStorage.setItem(SCROLL_KEY, JSON.stringify({
+        id: current.id,
+        offset: Math.round(-current.getBoundingClientRect().top),
+        t: Date.now()
+      }));
+    } catch (e) { /* 저장소를 못 쓰는 환경(사생활 보호 모드 등)은 무시 */ }
+  }
+
+  /** 복원했으면 이동한 위치(px), 아니면 null */
+  function restoreScrollPosition() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
+      if (!saved || Date.now() - saved.t > SCROLL_KEEP_MS) return null;
+      const sec = document.getElementById(saved.id);
+      if (!sec) return null;
+      const top = sec.getBoundingClientRect().top + window.scrollY + saved.offset;
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto'; // 부드러운 스크롤 없이 바로
+      window.scrollTo(0, Math.max(0, top));
+      root.style.scrollBehavior = prev;
+      return window.scrollY;
+    } catch (e) { return null; }
+  }
+
+  function initScrollKeep() {
+    // 브라우저의 자동 위치 복원은 사진이 늦게 불러와지면 어긋나므로 직접 처리
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveScrollPosition();
+    });
+    window.addEventListener('pagehide', saveScrollPosition);
+  }
+
   async function init() {
+    initScrollKeep();
     setMetaTags();
     initCurtain();
     initHero();
@@ -1443,10 +1496,13 @@
     initAccounts();
     initActionBar();
     initScrollAnimations();
+    const restoredY = restoreScrollPosition(); // 새로 불러온 경우 보던 위치로 (1차)
 
     // Auto-detect gallery images
     const galleryImages = await loadImagesFromFolder('gallery');
     initGallery(galleryImages);
+    // 갤러리 사진이 들어와 높이가 바뀐 뒤 한 번 더 맞춤 (그사이 사용자가 직접 스크롤했으면 건드리지 않음)
+    if (restoredY !== null && Math.abs(window.scrollY - restoredY) < 2) restoreScrollPosition();
   }
 
   if (document.readyState === 'loading') {
