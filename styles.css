@@ -978,7 +978,8 @@ body.has-action-bar .main-content .section.info {
   list-style: none;
   text-align: left;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;     /* 15px, 위 목록 내용과 같은 크기 */
+  font-size: 17px;
+  font-weight: 400;
   line-height: 1.75;
   color: var(--color-text-light);
   word-break: keep-all;
@@ -1634,7 +1635,7 @@ body.has-action-bar .main-content .section.info {
   margin: var(--spacing-lg) auto 0;   /* 위 계좌 상자와 간격 (상자 아래 16px + 40px) */
   font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.8;
   color: var(--color-text-light);
   text-align: center;
