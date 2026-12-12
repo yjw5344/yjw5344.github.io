@@ -457,10 +457,11 @@ a {
   justify-content: center;
 }
 
-/* 첫 화면(히어로)을 뺀 모든 섹션: 위 여백 24px.
-   내용을 세로 가운데가 아니라 위에서부터 배치해야 실제 위 간격이 24px이 됨
-   (가운데 정렬이면 한 화면 높이에서 남는 공간이 위에도 생겨 간격이 섹션마다 50~190px로 벌어짐) */
+/* 첫 화면(히어로)을 뺀 모든 섹션: 한 화면 높이로 늘리지 않고 '내용 + 위아래 48px'.
+   (한 화면 높이로 늘리면 내용이 짧은 섹션일수록 아래 빈 공간이 커져 섹션마다 아래 여백이 달라짐)
+   위 48px = 섹션 위 24px + 첫 요소 위 24px, 아래 48px = 섹션 아래 여백 (하단 메뉴 규칙 참고) */
 .section:not(.hero) {
+  min-height: 0;
   padding-top: 24px;
   justify-content: flex-start;
 }
@@ -826,20 +827,14 @@ a {
     var(--color-warm-white);
 }
 
-/* 안내 섹션: 높이는 다른 섹션과 같이 한 화면. 탭은 맨 위에 붙이고,
-   탭 아래 남는 공간의 세로 가운데에 내용을 배치 */
-/* 안내 섹션 아래 여백 48px.
-   다른 섹션은 한 화면 높이라 맨 아래가 하단 메뉴에 가리지 않도록 메뉴 높이만큼 더 비우지만,
-   안내 섹션은 한 화면보다 짧아 필요 없음 (id 선택자로 화면별 섹션 여백 규칙보다 우선) */
+/* 안내 섹션: 다른 섹션과 같이 '내용 + 위아래 48px'. 탭은 맨 위(위 24px + 24px)에 붙임.
+   높이는 고른 탭의 내용만큼 (탭을 바꾸면 섹션 높이도 바뀜) */
 #info {
   padding-bottom: 48px;
 }
 
 .section.info {
   justify-content: flex-start;
-  /* 안내 섹션 높이 550px (모바일·PC 공통).
-     사진 올리기 탭에서 사진을 많이 고르는 등 내용이 더 길면 그만큼 늘어남 (잘리지 않도록 min-height) */
-  min-height: 550px;
 }
 
 .section.info .section__inner,
@@ -853,15 +848,14 @@ a {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;   /* 탭 아래 공간의 세로 가운데 */
+  justify-content: center;
   margin-top: 0;
-  padding: 1.5rem 0 0;   /* 아래 여백은 섹션 아래 여백(24px)만 */
+  padding: 1.5rem 0 0;   /* 탭과 내용 사이 24px. 아래 여백은 섹션 아래 여백(48px)만 */
 }
 
-/* 각 탭 패널의 맨 아래 요소: 아래 여백 24px
-   (식사: 안내 목록, 포토부스: 안내 문구, 사진 올리기: 업로드 영역 묶음) */
+/* 각 탭 패널의 맨 아래 요소: 추가 여백 없음 (섹션 아래 48px만 남도록) */
 .info__panel > :last-child {
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 
 .main-content .section.info,
@@ -949,7 +943,7 @@ body.has-action-bar .main-content .section.info {
 
 .info__row dt {
   flex: 0 0 4.5rem;
-  font-size: 0.875rem;      /* 14px */
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.5px;
   color: var(--color-sage);
@@ -959,14 +953,14 @@ body.has-action-bar .main-content .section.info {
   flex: 1;
   min-width: 0;
   word-break: keep-all;
-  font-size: 0.9375rem;     /* 15px */
+  font-size: 16px;
   color: var(--color-text-light);
 }
 
 .info__row dd small {
   display: block;
   margin-top: 0.125rem;
-  font-size: 0.8125rem;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 
@@ -978,7 +972,7 @@ body.has-action-bar .main-content .section.info {
   list-style: none;
   text-align: left;
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.75;
   color: var(--color-text-light);
@@ -998,7 +992,7 @@ body.has-action-bar .main-content .section.info {
 .info__prose li small {
   display: block;
   margin-top: 0.125rem;
-  font-size: 0.8125rem;     /* 13px */
+  font-size: 15px;
   line-height: 1.6;
   color: var(--color-text-muted);
 }
@@ -1024,7 +1018,7 @@ body.has-action-bar .main-content .section.info {
 
 .info__booth-desc {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;     /* 15px, 식사 탭 내용과 같은 크기 */
+  font-size: 16px;          /* 식사 탭 내용과 같은 크기 */
   line-height: 1.85;
   color: var(--color-text-light);
   word-break: keep-all;
@@ -1052,7 +1046,7 @@ body.has-action-bar .main-content .section.info {
   gap: 0.375rem;
   margin-bottom: 0.875rem;
   padding: 0.3125rem 0.75rem;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--color-brown);
@@ -1062,7 +1056,7 @@ body.has-action-bar .main-content .section.info {
 }
 
 .uploader__desc {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.75;
   color: var(--color-text-light);
   margin-bottom: 1.75rem;
@@ -1959,11 +1953,6 @@ body.has-action-bar .main-content .section.info {
     min-height: 0;
   }
 
-  /* 섹션 아래에 하단 메뉴 높이만큼 더 비워 두던 여백도 PC에서는 빼서 위아래를 같게 (40px) */
-  body.has-action-bar .main-content .section:not(.hero) {
-    padding-bottom: var(--spacing-lg);
-  }
-
   /* PC: 첫 화면 날짜·장소 아래 여백 줄이기 (96px → 40px) */
   .hero {
     padding-bottom: var(--spacing-lg);
@@ -1989,11 +1978,16 @@ body.has-action-bar .main-content .section.info {
   --action-bar-h: 4.875rem;
 }
 
-/* 하단 메뉴가 떠 있는 섹션(첫 화면 제외): 위아래 여백을 줄이고 아래쪽엔 메뉴 높이만큼 더 비움
-   → 한 화면 높이 안에서 내용이 메뉴에 가리지 않고 세로 가운데에 오도록 */
+/* 하단 메뉴가 떠 있는 섹션(첫 화면 제외): 위 24px(+첫 요소 24px = 48px), 아래 48px (모바일·PC 공통) */
 body.has-action-bar .section:not(.hero) {
   padding-top: 24px;
-  padding-bottom: calc(2.5rem + var(--action-bar-h) + var(--safe-bottom));
+  padding-bottom: 48px;
+}
+
+/* 마지막 섹션(마음 전하실 곳): 페이지 맨 끝까지 내려도 화환 안내가 화면 아래에 떠 있는
+   하단 메뉴에 가리지 않도록 메뉴 높이(+아이폰 홈 바 영역)만큼 더 비움 → 메뉴 위로 48px 이상 보임 */
+body.has-action-bar .main-content .section.account {
+  padding-bottom: calc(48px + var(--action-bar-h) + var(--safe-bottom));
 }
 
 body.has-action-bar .toast {
@@ -2192,11 +2186,6 @@ body.has-action-bar .toast {
    섹션마다 한 화면에 들어오도록 '예식 일정'·'오시는 길'의 세로 간격을 줄임
    ═══════════════════════════════════════════ */
 @media (orientation: portrait) and (max-height: 760px) {
-  body.has-action-bar .section:not(.hero) {
-    padding-top: 24px;
-    padding-bottom: calc(1.5rem + var(--action-bar-h) + var(--safe-bottom));
-  }
-
   .section__title {
     margin-bottom: 1.5rem;
   }
